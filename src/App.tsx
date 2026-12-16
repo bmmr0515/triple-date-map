@@ -40,6 +40,9 @@ import { SpotVideoSection } from './components/SpotVideoSection';
 import { stripIframeTags } from './utils/youtube';
 import { ProductCard } from './components/ProductCard';
 import { MigrationBanner } from './components/MigrationBanner';
+import { MobileMapOverlay } from './components/MobileMapOverlay';
+import { MobileBottomSheet, BottomSheetState } from './components/MobileBottomSheet';
+import { MobileBottomNav, MobileNavTab } from './components/MobileBottomNav';
 
 
 // 🔔 アプリ内新着お知らせのインターフェースとデータ定義
@@ -294,6 +297,17 @@ export default function App() {
 
   // 📱 スマホレスポンシブ判定用ステートとリサイズ監視
   const [isMobile, setIsMobile] = useState<boolean>(window.innerWidth < 768);
+  const [mobileSheetState, setMobileSheetState] = useState<BottomSheetState>('closed');
+  const [searchCategory, setSearchCategory] = useState<string>('すべて');
+  const [onlyUnvisitedOnMap, setOnlyUnvisitedOnMap] = useState<boolean>(false);
+  const [isMobileKeyboardOpen, setIsMobileKeyboardOpen] = useState<boolean>(false);
+  const mobileSheetStateRef = useRef<BottomSheetState>('closed');
+  const mobileSheetHistoryDepthRef = useRef<number>(0);
+  const ignoreNextPopStateRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    mobileSheetStateRef.current = mobileSheetState;
+  }, [mobileSheetState]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -302,10 +316,156 @@ export default function App() {
       if (mobile && rightPanelTab === 'detail') {
         setRightPanelTab('mypage');
       }
+      if (mobile && window.visualViewport) {
+        const ratio = window.visualViewport.height / window.innerHeight;
+        setIsMobileKeyboardOpen(ratio < 0.78);
+      } else {
+        setIsMobileKeyboardOpen(false);
+      }
+      if (mapRef.current) {
+        mapRef.current.invalidateSize();
+      }
+    };
+    const handleOrientationChange = () => {
+      setTimeout(() => {
+        if (mapRef.current) mapRef.current.invalidateSize();
+      }, 250);
     };
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleOrientationChange);
+    const vv = window.visualViewport;
+    if (vv) {
+      vv.addEventListener('resize', handleResize);
+    }
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleOrientationChange);
+      if (vv) {
+        vv.removeEventListener('resize', handleResize);
+      }
+    };
   }, [rightPanelTab]);
+
+  // 📱 ボトムシート状態遷移＋ブラウザバック2段階制御（全開 → 半開き → 閉じる）
+  const setMobileSheetWithHistory = (next: BottomSheetState) => {
+    const prev = mobileSheetStateRef.current;
+    if (prev === next) return;
+
+    if (next === 'closed') {
+      setMobileSheetState('closed');
+      setSelectedSpot(null);
+      const depth = mobileSheetHistoryDepthRef.current;
+      if (depth > 0) {
+        mobileSheetHistoryDepthRef.current = 0;
+        ignoreNextPopStateRef.current = true;
+        try {
+          window.history.go(-depth);
+        } catch {
+          ignoreNextPopStateRef.current = false;
+        }
+      }
+      return;
+    }
+
+    if (prev === 'closed' && next === 'half') {
+      setMobileSheetState('half');
+      try {
+        window.history.pushState({ tdmSheet: 'half' }, '', window.location.pathname + window.location.search);
+        mobileSheetHistoryDepthRef.current = 1;
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
+    if (prev === 'half' && next === 'full') {
+      setMobileSheetState('full');
+      try {
+        window.history.pushState({ tdmSheet: 'full' }, '', window.location.pathname + window.location.search);
+        mobileSheetHistoryDepthRef.current = 2;
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
+    if (prev === 'full' && next === 'half') {
+      setMobileSheetState('half');
+      if (mobileSheetHistoryDepthRef.current >= 2) {
+        mobileSheetHistoryDepthRef.current = 1;
+        ignoreNextPopStateRef.current = true;
+        try {
+          window.history.back();
+        } catch {
+          ignoreNextPopStateRef.current = false;
+        }
+      }
+      return;
+    }
+
+    setMobileSheetState(next);
+  };
+
+  const closeMobileSheet = (fromPopState = false) => {
+    if (fromPopState) {
+      mobileSheetHistoryDepthRef.current = 0;
+      setMobileSheetState('closed');
+      setSelectedSpot(null);
+      return;
+    }
+    setMobileSheetWithHistory('closed');
+  };
+
+  useEffect(() => {
+    const handlePopStateSheet = () => {
+      if (ignoreNextPopStateRef.current) {
+        ignoreNextPopStateRef.current = false;
+        return;
+      }
+      if (window.innerWidth >= 768) return;
+      const current = mobileSheetStateRef.current;
+      if (current === 'full') {
+        mobileSheetHistoryDepthRef.current = Math.max(0, mobileSheetHistoryDepthRef.current - 1);
+        setMobileSheetState('half');
+      } else if (current === 'half') {
+        mobileSheetHistoryDepthRef.current = 0;
+        setMobileSheetState('closed');
+        setSelectedSpot(null);
+      }
+    };
+    window.addEventListener('popstate', handlePopStateSheet);
+    return () => window.removeEventListener('popstate', handlePopStateSheet);
+  }, []);
+
+  // 📱 ボトムシート開閉後の地図サイズ再計算（地図全体を再生成せずinvalidateSizeのみ）
+  useEffect(() => {
+    if (!isMobile || !mapRef.current) return;
+    const t1 = setTimeout(() => mapRef.current?.invalidateSize(), 120);
+    const t2 = setTimeout(() => mapRef.current?.invalidateSize(), 320);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [isMobile, mobileSheetState]);
+
+  // 📍 ピン選択時の地図移動（過度なズームを避け、スマホ時はボトムシートに隠れない上半分中央へオフセット）
+  const panToSpotWithMobileOffset = (spot: Spot, targetMap?: any) => {
+    const map = targetMap || mapRef.current;
+    if (!map) return;
+    const currentZoom = map.getZoom();
+    if (window.innerWidth < 768) {
+      const targetZoom = currentZoom < 13 ? 14 : currentZoom;
+      const mapHeight = map.getSize().y || window.innerHeight;
+      const point = map.project([spot.latitude, spot.longitude], targetZoom);
+      // 半開きボトムシート（画面下約42%）を考慮して中心を下にずらし、ピンを画面上半分に見せる
+      point.y += Math.round(mapHeight * 0.21);
+      const offsetLatLng = map.unproject(point, targetZoom);
+      map.setView(offsetLatLng, targetZoom, { animate: true });
+    } else {
+      const targetZoom = currentZoom < 14 ? 15 : currentZoom;
+      map.setView([spot.latitude, spot.longitude], targetZoom, { animate: true });
+    }
+  };
 
   // GPS判定＆テスト用バイパス状態
   const [isGpsLocating, setIsGpsLocating] = useState<boolean>(false);
@@ -380,7 +540,12 @@ export default function App() {
   // 📋 リストから「地図で見る」を押した際のアクション
   const handleViewOnMap = (spot: Spot) => {
     setSelectedSpot(spot);
-    setRightPanelTab('detail');
+    if (window.innerWidth < 768) {
+      setMobileSheetState('half');
+      setIsMobileMenuOpen(false);
+    } else {
+      setRightPanelTab('detail');
+    }
     setActiveView('map'); // この状態切り替えが useEffect 側での invalidateSize & setView の連動処理を安全にトリガーします
   };
 
@@ -395,9 +560,7 @@ export default function App() {
           
           // 選択中のスポットがあれば、その座標へ滑らかにアニメーションズーム移動します
           if (selectedSpot) {
-            const currentZoom = mapRef.current.getZoom();
-            // すでに詳細ズームしていればその倍率を維持し、最低でもズームレベル16を保証
-            mapRef.current.setView([selectedSpot.latitude, selectedSpot.longitude], Math.max(currentZoom, 16), { animate: true });
+            panToSpotWithMobileOffset(selectedSpot, mapRef.current);
           }
         }
       }, 100);
@@ -1216,6 +1379,13 @@ export default function App() {
     }).addTo(map);
 
     mapRef.current = map;
+
+    // 📱 背景の地図をタップしたらボトムシートを閉じる
+    map.on('click', () => {
+      if (window.innerWidth < 768) {
+        closeMobileSheet();
+      }
+    });
     
     // イベント登録
     bindMapPageEvents();
@@ -1328,45 +1498,55 @@ export default function App() {
     };
   }, [currentRoute.path]);
 
-  // 🔍 検索・絞り込みを適用した聖地リスト (AND条件)
-  const filteredSpotsOnMap = spots.filter(spot => {
-    // 0. ルート解放型ミッションの未解放ゴール地点は非表示
-    if (!shokoriMissionStarted && spot.id === 'spot-shokori-goal') {
-      return false;
-    }
-
-    // 0.5. 大空、ビュンと 順次解放ロジック
-    const byunSpotsOrder = [
-      "spot-joy-byun1", "spot-joy-byun2", "spot-joy-byun3", 
-      "spot-joy-byun4", "spot-joy-byun5", "spot-joy-byun6", "spot-joy-byun7"
-    ];
-    const spotByunIndex = byunSpotsOrder.indexOf(spot.id);
-    if (spotByunIndex > 0) {
-      const prevSpotId = byunSpotsOrder[spotByunIndex - 1];
-      const isPrevChecked = checkins.some(c => c.spot_id === prevSpotId);
-      if (!isPrevChecked) {
+  // 🔍 検索・絞り込みを適用した聖地リスト (AND条件・useMemoでメモ化)
+  const filteredSpotsOnMap = useMemo(() => {
+    const visitedSet = new Set(checkins.map(c => c.spot_id));
+    return spots.filter(spot => {
+      // 0. ルート解放型ミッションの未解放ゴール地点は非表示
+      if (!shokoriMissionStarted && spot.id === 'spot-shokori-goal') {
         return false;
       }
-    }
 
-    // 1. グループ絞り込み
-    if (searchGroup !== 'すべて' && spot.group !== searchGroup) {
-      return false;
-    }
-    // 2. キーワード検索（大文字小文字無視、曲名・施設名・エピソードから）
-    if (searchKeyword.trim() !== '') {
-      const keyword = searchKeyword.toLowerCase();
-      const nameMatch = spot.name.toLowerCase().includes(keyword) || (spot.short_name?.toLowerCase().includes(keyword) || false);
-      const descMatch = spot.description.toLowerCase().includes(keyword);
-      const ytMatch = spot.youtube_title?.toLowerCase().includes(keyword) || false;
-      const tagsMatch = spot.tags?.some(t => t.toLowerCase().includes(keyword)) || false;
-      const addrMatch = spot.address?.toLowerCase().includes(keyword) || false;
-      if (!nameMatch && !descMatch && !ytMatch && !tagsMatch && !addrMatch) {
+      // 0.5. 大空、ビュンと 順次解放ロジック
+      const byunSpotsOrder = [
+        "spot-joy-byun1", "spot-joy-byun2", "spot-joy-byun3", 
+        "spot-joy-byun4", "spot-joy-byun5", "spot-joy-byun6", "spot-joy-byun7"
+      ];
+      const spotByunIndex = byunSpotsOrder.indexOf(spot.id);
+      if (spotByunIndex > 0) {
+        const prevSpotId = byunSpotsOrder[spotByunIndex - 1];
+        if (!visitedSet.has(prevSpotId)) {
+          return false;
+        }
+      }
+
+      // 1. グループ絞り込み
+      if (searchGroup !== 'すべて' && spot.group !== searchGroup) {
         return false;
       }
-    }
-    return true;
-  });
+      // 1.5. カテゴリー絞り込み
+      if (searchCategory !== 'すべて' && spot.category !== searchCategory) {
+        return false;
+      }
+      // 1.6. 未巡礼のみ絞り込み
+      if (onlyUnvisitedOnMap && visitedSet.has(spot.id)) {
+        return false;
+      }
+      // 2. キーワード検索（大文字小文字無視、曲名・施設名・エピソードから）
+      if (searchKeyword.trim() !== '') {
+        const keyword = searchKeyword.toLowerCase();
+        const nameMatch = spot.name.toLowerCase().includes(keyword) || (spot.short_name?.toLowerCase().includes(keyword) || false);
+        const descMatch = spot.description.toLowerCase().includes(keyword);
+        const ytMatch = spot.youtube_title?.toLowerCase().includes(keyword) || false;
+        const tagsMatch = spot.tags?.some(t => t.toLowerCase().includes(keyword)) || false;
+        const addrMatch = spot.address?.toLowerCase().includes(keyword) || false;
+        if (!nameMatch && !descMatch && !ytMatch && !tagsMatch && !addrMatch) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [spots, checkins, shokoriMissionStarted, searchGroup, searchCategory, onlyUnvisitedOnMap, searchKeyword]);
 
   // 🔍 検索条件が変更されたら、0件トースト警告を即時に非表示化する
   useEffect(() => {
@@ -1459,16 +1639,22 @@ export default function App() {
       const isActive = selectedSpot?.id === spot.id;
       const icon = createCustomPopIcon(spot, isActive);
 
-      // bindPopupは使用せず、右側のInfo Panelにデータを反映する
-      const marker = L.marker([spot.latitude, spot.longitude], { icon })
-        .on('click', () => {
+      // bindPopupは使用せず、右側のInfo Panel（スマホ時はボトムシート）にデータを反映する
+      const marker = L.marker([spot.latitude, spot.longitude], { icon, zIndexOffset: isActive ? 1000 : 0 })
+        .on('click', (e: any) => {
+          if (e && e.originalEvent) {
+            L.DomEvent.stopPropagation(e);
+          }
           setSelectedSpot(spot);
-          setRightPanelTab('detail'); // ピンをタップしたら自動的に「詳細」タブを表示
+          if (window.innerWidth < 768) {
+            setMobileSheetWithHistory('half');
+            setIsMobileMenuOpen(false);
+          } else {
+            setRightPanelTab('detail'); // ピンをタップしたら自動的に「詳細」タブを表示
+          }
 
-          
-          // 既にズームイン（16以上）している状態でピンを押しても、ズームレベルを下げず（動かさず）に滑らかに中央移動のみ行います
-          const currentZoom = map.getZoom();
-          map.setView([spot.latitude, spot.longitude], Math.max(currentZoom, 16), { animate: true });
+          // ピン選択時の地図移動（スマホ時はボトムシートに隠れない上半分へオフセット）
+          panToSpotWithMobileOffset(spot, map);
 
           // 💝 ピンタップ累計カウント → 3回・5回目で支援ポップアップ（1度きり）
           const alreadyShown = localStorage.getItem('tdm_support_shown') === 'true';
@@ -1494,7 +1680,7 @@ export default function App() {
     if (clusterGroup) {
       map.addLayer(clusterGroup);
     }
-  }, [spots, checkins, selectedSpot, searchGroup, searchKeyword, showPrivacyPage, mapReady]);
+  }, [filteredSpotsOnMap, checkins, selectedSpot, showPrivacyPage, mapReady]);
 
   // GPS判定付きチェックイン実行 (オプティミスティックUI ＆ 未ログインガード対応)
   const handleCheckin = (spot: Spot) => {
@@ -1704,12 +1890,16 @@ ${window.location.origin + window.location.pathname}
   // スポットを地図上で表示してフォーカスする
   const handleFocusSpotOnMap = (spot: Spot) => {
     setSelectedSpot(spot);
-    setRightPanelTab('detail');
+    if (window.innerWidth < 768) {
+      setMobileSheetState('half');
+      setIsMobileMenuOpen(false);
+    } else {
+      setRightPanelTab('detail');
+    }
     
     setTimeout(() => {
       if (mapRef.current) {
-        const currentZoom = mapRef.current.getZoom();
-        mapRef.current.setView([spot.latitude, spot.longitude], Math.max(currentZoom, 16), { animate: true }); // 既にズームインしていればそのまま維持
+        panToSpotWithMobileOffset(spot, mapRef.current);
       }
     }, 150);
   };
@@ -2263,7 +2453,7 @@ ${window.location.origin + window.location.pathname}
   }
 
   return (
-    <div className="app-container">
+    <div className={`app-container ${isMobile && activeView === 'map' ? 'mobile-fullscreen-map-mode' : ''}`}>
 
       {/* 🎓 初回チュートリアル ウォークスルー */}
       {showTutorial && (() => {
@@ -2604,87 +2794,112 @@ ${window.location.origin + window.location.pathname}
       <div className="main-area">
         
         {/* 左側: 地図領域 (マップとリストが干渉せず共存し、高速に切り替わる display:none 方式を採用) */}
-        <div className={`left-area ${currentRoute.path !== '/' || activeView === 'map' ? 'scrollable-portal' : ''}`} style={{ position: 'relative', height: '100%' }}>
+        <div className={`left-area ${!isMobile && (currentRoute.path !== '/' || activeView === 'map') ? 'scrollable-portal' : ''}`} style={{ position: 'relative', height: '100%' }}>
           
           {/* 地図エリア (中央のメインエリア) */}
           <div 
             className="map-container" 
             style={{ 
               position: 'relative',
-              height: activeView === 'map' ? '500px' : '100%',
+              height: isMobile ? '100%' : (activeView === 'map' ? '500px' : '100%'),
               display: activeView === 'map' ? 'block' : 'none',
               flexShrink: 0,
-              marginBottom: activeView === 'map' ? '24px' : '0'
+              marginBottom: isMobile ? '0' : (activeView === 'map' ? '24px' : '0')
             }}
           >
-            {/* 🔍 フローティング検索バー */}
-            <div className="map-search-bar">
-              {/* グループ絞り込みセレクト */}
-              <select
-                value={searchGroup}
-                onChange={(e) => setSearchGroup(e.target.value)}
-                className="search-select"
-              >
-                <option value="すべて">すべて</option>
-                <option value="=LOVE">=LOVE</option>
-                <option value="≠ME">≠ME</option>
-                <option value="≒JOY">≒JOY</option>
-                <option value="合同">合同</option>
-              </select>
-
-              {/* キーワード入力 */}
-              <input
-                type="text"
-                placeholder="曲名、メンバー名、場所で検索..."
-                value={searchKeyword}
-                onChange={(e) => setSearchKeyword(e.target.value)}
-                onKeyDown={handleSearchKeyDown}
-                className="search-input"
+            {/* 📱 スマホ版：上部フローティング検索・絞り込み＆現在地ボタン */}
+            {isMobile && activeView === 'map' && (
+              <MobileMapOverlay
+                searchKeyword={searchKeyword}
+                onSearchKeywordChange={setSearchKeyword}
+                onSearchKeyDown={handleSearchKeyDown}
+                onSearchFocusChange={(focused) => setIsMobileKeyboardOpen(focused)}
+                searchGroup={searchGroup}
+                onSearchGroupChange={setSearchGroup}
+                searchCategory={searchCategory}
+                onSearchCategoryChange={setSearchCategory}
+                onlyUnvisited={onlyUnvisitedOnMap}
+                onOnlyUnvisitedChange={setOnlyUnvisitedOnMap}
+                filteredCount={filteredSpotsOnMap.length}
+                showNoResultsToast={showNoResultsToast}
+                isGpsJumping={isGpsJumping}
+                onJumpToCurrentUser={handleJumpToCurrentUser}
+                sheetState={mobileSheetState}
               />
+            )}
 
-              {/* キーワードクリアボタン（入力がある場合のみ） */}
-              {searchKeyword && (
-                <button
-                  onClick={() => setSearchKeyword('')}
-                  className="search-clear-btn"
+            {/* 🔍 PC版フローティング検索バー（デスクトップ維持） */}
+            {!isMobile && (
+              <div className="map-search-bar">
+                {/* グループ絞り込みセレクト */}
+                <select
+                  value={searchGroup}
+                  onChange={(e) => setSearchGroup(e.target.value)}
+                  className="search-select"
                 >
-                  ✕
-                </button>
-              )}
-            </div>
+                  <option value="すべて">すべて</option>
+                  <option value="=LOVE">=LOVE</option>
+                  <option value="≠ME">≠ME</option>
+                  <option value="≒JOY">≒JOY</option>
+                  <option value="合同">合同</option>
+                </select>
 
-            {/* ⚠️ 検索結果が0件の時のフィードバックトースト */}
-            {showNoResultsToast && (
+                {/* キーワード入力 */}
+                <input
+                  type="text"
+                  placeholder="曲名、メンバー名、場所で検索..."
+                  value={searchKeyword}
+                  onChange={(e) => setSearchKeyword(e.target.value)}
+                  onKeyDown={handleSearchKeyDown}
+                  className="search-input"
+                />
+
+                {/* キーワードクリアボタン（入力がある場合のみ） */}
+                {searchKeyword && (
+                  <button
+                    onClick={() => setSearchKeyword('')}
+                    className="search-clear-btn"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* ⚠️ PC版検索結果が0件の時のフィードバックトースト */}
+            {!isMobile && showNoResultsToast && (
               <div className="map-no-results">
                 <span>⚠️ 条件に一致するスポットが見つかりません。</span>
               </div>
             )}
 
-            {/* ◎ 現在地へ戻るジャンプボタン */}
-            <button
-              onClick={handleJumpToCurrentUser}
-              className={`gps-jump-btn ${isGpsJumping ? 'locating' : ''}`}
-              title="現在地に移動"
-              style={{
-                position: 'absolute',
-                bottom: '120px',
-                right: '12px',
-                zIndex: 999,
-                background: '#ffffff',
-                border: 'none',
-                borderRadius: '50%',
-                width: '44px',
-                height: '44px',
-                boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                transition: 'all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-              }}
-            >
-              <Compass className={`w-5 h-5 stroke-[2.5] ${isGpsJumping ? 'text-violet-500 animate-spin' : 'text-slate-700'}`} />
-            </button>
+            {/* ◎ PC版現在地へ戻るジャンプボタン */}
+            {!isMobile && (
+              <button
+                onClick={handleJumpToCurrentUser}
+                className={`gps-jump-btn ${isGpsJumping ? 'locating' : ''}`}
+                title="現在地に移動"
+                style={{
+                  position: 'absolute',
+                  bottom: '120px',
+                  right: '12px',
+                  zIndex: 999,
+                  background: '#ffffff',
+                  border: 'none',
+                  borderRadius: '50%',
+                  width: '44px',
+                  height: '44px',
+                  boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                }}
+              >
+                <Compass className={`w-5 h-5 stroke-[2.5] ${isGpsJumping ? 'text-violet-500 animate-spin' : 'text-slate-700'}`} />
+              </button>
+            )}
 
             <div className="map-wrapper">
               <div 
@@ -2694,8 +2909,8 @@ ${window.location.origin + window.location.pathname}
             </div>
           </div>
 
-          {/* 🆕 トップページ下部の豊富で美しいコンテンツポータルセクション (地図ビューの時だけ表示) */}
-          {activeView === 'map' && (
+          {/* 🆕 トップページ下部の豊富で美しいコンテンツポータルセクション (PCの地図ビューの時だけ表示・スマホは全面マップ) */}
+          {activeView === 'map' && !isMobile && (
             <div className="portal-content-section" style={{ padding: '0 8px 60px 8px', display: 'flex', flexDirection: 'column', gap: '32px', color: '#1e293b', fontFamily: "'Outfit', 'Noto Sans JP', sans-serif" }}>
               
               {/* 1. サイトの目的と導入文 */}
@@ -5834,6 +6049,30 @@ ${window.location.origin + window.location.pathname}
 
 
 
+                    {/* ⚠️ 立入制限・訪問不可スポットの制御（チェックイン・経路案内非表示＆警告表示） */}
+                    {(selectedSpot.visitPolicy === 'no_public_access' || selectedSpot.visitPolicy === 'exterior_only') ? (
+                      <div role="alert" style={{
+                        padding: '14px 16px',
+                        background: '#fef2f2',
+                        border: '2px solid #f87171',
+                        borderRadius: '14px',
+                        marginBottom: '12px',
+                        color: '#991b1b',
+                        fontSize: '12.5px',
+                        lineHeight: '1.6'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '900', fontSize: '13px', marginBottom: '4px' }}>
+                          <ShieldAlert className="w-4 h-4" />
+                          <span>一般の聖地巡礼を目的とした訪問はできません</span>
+                        </div>
+                        {/高等学校|高校|中学校|小学校|学園|大学|中等教育学校|短期大学/.test(selectedSpot.name) && (
+                          <p style={{ margin: 0, fontSize: '11.5px', color: '#7f1d1d' }}>
+                            現役の学校施設のため、正門前での撮影や、生徒・教職員・関係者が映り込む撮影もお控えください。
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <>
                     {/* 🗺️ Googleマップで経路案内ボタン */}
                     <a
                       href={`https://www.google.com/maps/dir/?api=1&destination=${selectedSpot.latitude},${selectedSpot.longitude}`}
@@ -6005,6 +6244,8 @@ ${window.location.origin + window.location.pathname}
                         </button>
                       </div>
                     </div>
+                      </>
+                    )}
 
                     {/* 公式情報・関連リンク */}
                     {(selectedSpot.primarySourceUrl || selectedSpot.operatorUrl) && (
@@ -7990,449 +8231,62 @@ ${window.location.origin + window.location.pathname}
         </div>
       )}
 
-      {/* 📱 スマホ用スライド式ボトムシート (モバイル限定、スポット選択時に下から出現) */}
-      {/* 📱 スマホ用スライド式ボトムシート (モバイル限定、スポット選択時に下から出現) */}
+      {/* 📱 スマホ版：3段階ボトムシート（閉じた状態 / 半開き / 全開） */}
+      {isMobile && activeView === 'map' && (
+        <MobileBottomSheet
+          spot={selectedSpot}
+          allSpots={spots}
+          sheetState={mobileSheetState}
+          onChangeState={(next) => setMobileSheetWithHistory(next)}
+          onClose={() => closeMobileSheet()}
+          onSelectSpot={(nextSpot) => {
+            setSelectedSpot(nextSpot);
+            setMobileSheetWithHistory('half');
+            panToSpotWithMobileOffset(nextSpot);
+          }}
+          onNavigate={(path) => {
+            closeMobileSheet();
+            navigateTo(path);
+          }}
+          isVisited={Boolean(selectedSpot && checkins.some(c => c.spot_id === selectedSpot.id))}
+          onCheckin={handleCheckin}
+          onXShare={handleXShare}
+        />
+      )}
+
+      {/* 📱 スマホ版：下部ナビゲーション（マップ / 一覧 / チェックイン / マイページ） */}
       {isMobile && (
-        <div className={`mobile-bottom-sheet ${selectedSpot ? 'open' : ''}`}>
-          
-          {/* 上部のつまみバー (ドラッグできそうな引き手のノッチ) */}
-          <div className="bottom-sheet-handle" onClick={() => setSelectedSpot(null)}></div>
-          
-          {/* ボトムシート専用ヘッダー（✕閉じるボタンも完備） */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '10px 20px',
-            borderBottom: '1px solid #f1f5f9',
-            flexShrink: 0
-          }}>
-            <span style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              🗺️ 聖地詳細
-            </span>
-            <button
-              onClick={() => setSelectedSpot(null)}
-              style={{
-                background: '#f1f5f9',
-                border: 'none',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-                borderRadius: '50%',
-                width: '26px',
-                height: '26px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-            >
-              <X size={14} />
-            </button>
-          </div>
-
-          {/* スポット情報コンテンツ表示 (スクロール可能) */}
-          {selectedSpot && (
-            <div className="info-scroll-area" style={{ flex: 1, overflowY: 'auto', padding: '16px 20px 24px 20px' }}>
-              
-              {/* カテゴリ ＆ 日付ヘッダー */}
-              <div className="detail-header">
-                <div className="detail-badges">
-                  <span className="spot-group-badge" style={{
-                    backgroundColor: selectedSpot.group === '=LOVE' ? '#fff5f8' :
-                                     selectedSpot.group === '≠ME' ? '#e0fbfa' :
-                                     selectedSpot.group === '≒JOY' ? '#fffbeb' : '#f5f3ff',
-                    color: selectedSpot.group === '=LOVE' ? 'var(--color-equal-love)' :
-                           selectedSpot.group === '≠ME' ? 'var(--color-not-equal-me)' :
-                           selectedSpot.group === '≒JOY' ? '#d97706' : 'var(--color-joint)',
-                    borderColor: selectedSpot.group === '=LOVE' ? 'rgba(255, 104, 151, 0.2)' :
-                                 selectedSpot.group === '≠ME' ? 'rgba(0, 210, 221, 0.2)' :
-                                 selectedSpot.group === '≒JOY' ? 'rgba(217, 119, 6, 0.2)' : 'rgba(167, 139, 250, 0.2)'
-                  }}>
-                    {selectedSpot.group}
-                  </span>
-                  <span className="spot-cat-badge">
-                    {selectedSpot.category}
-                  </span>
-                </div>
-                <span className="spot-date-text">
-                  {selectedSpot.id === 'spot-special-national-stadium'
-                    ? '2026/06/20・21'
-                    : selectedSpot.event_date.replace(/-/g, '/')}
-                </span>
-              </div>
-
-              {/* スポットタイトル */}
-              <div className="detail-title-section" style={{ marginTop: '12px' }}>
-                <span className="detail-meta-label">SPOT NAME</span>
-                <h2 className="detail-title">{selectedSpot.name}</h2>
-              </div>
-
-              {/* 誕生年月（MEMORIAL DAY） */}
-              <div className="detail-time-box" style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Calendar className="w-4 h-4 text-[#a78bfa]" />
-                <div className="detail-time-text">
-                  <span style={{ fontWeight: '800', color: 'var(--color-equal-love)', marginRight: '6px', letterSpacing: '0.05em', fontSize: '11px' }}>MEMORIAL DAY:</span>
-                  <span style={{ color: 'var(--text-main)', fontWeight: '900', fontSize: '11px' }}>
-                    {selectedSpot.id === 'spot-special-national-stadium'
-                      ? '2026年06月20日・21日'
-                      : selectedSpot.event_date.split('-').map((v, i) => v + ['年', '月', '日'][i]).join('')}
-                  </span>
-                </div>
-              </div>
-
-              {/* ⚠️ 検証特定ロケ地に関する注記 (モバイル) */}
-              {selectedSpot.verification_status && (
-                <div className="animate-fade-in-up" style={{
-                  background: 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)',
-                  border: '1.5px solid #a7f3d0',
-                  borderRadius: '12px',
-                  padding: '10px 12px',
-                  fontSize: '10.5px',
-                  color: '#065f46',
-                  lineHeight: '1.45',
-                  marginTop: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontWeight: 'bold',
-                  boxShadow: '0 2px 4px rgba(16,185,129,0.02)'
-                }}>
-                  <span style={{ fontSize: '13px' }}>🔎</span>
-                  <span>MV映像・現地景観・独立した情報源との照合による特定（非公式検証）</span>
-                </div>
-              )}
-
-              {/* ⚠️ おおよその位置警告 (モバイル) */}
-              {selectedSpot.coordinateAccuracy === 'approximate' && (
-                <div className="animate-fade-in-up" style={{
-                  background: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
-                  border: '1.5px solid #fde68a',
-                  borderRadius: '12px',
-                  padding: '10px 12px',
-                  fontSize: '10.5px',
-                  color: '#92400e',
-                  lineHeight: '1.45',
-                  marginTop: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontWeight: 'bold',
-                  boxShadow: '0 2px 4px rgba(245,158,11,0.02)'
-                }}>
-                  <span style={{ fontSize: '13px' }}>⚠️</span>
-                  <span>このピンは撮影エリアのおおよその位置です。周辺の実際の地形や風景からロケ地をお探しください。</span>
-                </div>
-              )}
-
-              {/* ⚠️ 撮影エリア警告 (モバイル) */}
-              {selectedSpot.coordinateAccuracy === 'scene-area' && (
-                <div className="animate-fade-in-up" style={{
-                  background: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
-                  border: '1.5px solid #fde68a',
-                  borderRadius: '12px',
-                  padding: '10px 12px',
-                  fontSize: '10.5px',
-                  color: '#92400e',
-                  lineHeight: '1.45',
-                  marginTop: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontWeight: 'bold',
-                  boxShadow: '0 2px 4px rgba(245,158,11,0.02)'
-                }}>
-                  <span style={{ fontSize: '13px' }}>⚠️</span>
-                  <span>このピンはMVで撮影されたエリア全体（駐車場等）を示すものです。実際の撮影位置の特定が難しいため、現地の安全な歩道などから見学してください。</span>
-                </div>
-              )}
-
-              {/* 聖地エピソード */}
-              <div className="episode-container animate-fade-in-up" style={{ marginTop: '16px' }}>
-                <h4 className="detail-meta-label">聖地のエピソード</h4>
-                {renderDescription(selectedSpot.description)}
-              </div>
-
-              {/* 聖地注目ポイント (モバイル) */}
-              {selectedSpot.holy_point && (
-                <div className="animate-fade-in-up" style={{
-                  marginTop: '12px',
-                  background: 'linear-gradient(135deg, #f5f3ff 0%, #f3e8ff 100%)',
-                  border: '1px solid #ddd6fe',
-                  padding: '12px 14px',
-                  borderRadius: '14px',
-                  boxShadow: '0 2px 4px rgba(109,40,217,0.01)'
-                }}>
-                  <h4 style={{ fontSize: '10.5px', fontWeight: '900', color: '#6d28d9', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    ✨ 聖地注目ポイント
-                  </h4>
-                  <p className="episode-text" style={{ fontSize: '12px', lineHeight: '1.6', color: '#5b21b6', margin: 0, whiteSpace: 'pre-wrap', fontWeight: '700' }}>
-                    {selectedSpot.holy_point}
-                  </p>
-                </div>
-              )}
-
-              {/* ロケ地確認区分 (モバイル) */}
-              {selectedSpot.verification_status && (
-                <div className="animate-fade-in-up" style={{
-                  marginTop: '12px',
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  padding: '10px 14px',
-                  borderRadius: '12px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '2px'
-                }}>
-                  <span style={{ fontSize: '9px', color: '#64748b', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    🔍 ロケ地確認区分
-                  </span>
-                  <span style={{ fontSize: '11.5px', color: '#0f172a', fontWeight: 'bold' }}>
-                    {selectedSpot.verification_status}
-                  </span>
-                </div>
-              )}
-
-              {/* 注意事項の表示 (モバイル) */}
-              {selectedSpot.visitor_notes && !selectedSpot.visitor_notes.includes('特になし') && (
-                <div className="animate-fade-in-up" style={{
-                  marginTop: '12px',
-                  padding: '12px 14px',
-                  background: '#fff5f5',
-                  border: '2px solid #feb2b2',
-                  borderRadius: '12px',
-                  fontSize: '11px',
-                  color: '#9b2c2c',
-                  lineHeight: '1.5',
-                  fontWeight: 'bold',
-                  boxShadow: '0 2px 4px rgba(155, 44, 44, 0.02)'
-                }}>
-                  <span style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px', color: '#c53030', fontWeight: '900' }}>
-                    ⚠️ 聖地巡礼に関する重要なお願い
-                  </span>
-                  <span style={{ display: 'block', whiteSpace: 'pre-wrap' }}>
-                    {selectedSpot.visitor_notes.replace('⚠️聖地巡礼に関する重要なお願い', '').trim()}
-                  </span>
-                </div>
-              )}
-
-              {/* 🎬 聖地解説・MV見どころガイド */}
-              {selectedSpot.commentary && (
-                <div className="animate-fade-in-up" style={{
-                  marginTop: '16px',
-                  padding: '16px',
-                  background: 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '16px',
-                  boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)'
-                }}>
-                  <h4 style={{
-                    fontSize: '11px',
-                    fontWeight: '900',
-                    color: '#64748b',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    marginBottom: '8px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}>
-                    🎬 聖地解説・MV見どころガイド
-                  </h4>
-                  <p className="episode-text" style={{
-                    fontSize: '12px',
-                    lineHeight: '1.65',
-                    color: '#334155',
-                    margin: 0,
-                    whiteSpace: 'pre-wrap',
-                    fontWeight: '700'
-                  }}>
-                    {selectedSpot.commentary}
-                  </p>
-                </div>
-              )}
-
-
-
-
-
-              {/* 📺 聖地YouTube動画共通セクション（原則1本・重複排除・複数動画テキストリンク化） */}
-              <SpotVideoSection spot={selectedSpot} />
-
-
-              {/* 🗺️ Googleマップで経路案内ボタン */}
-              <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${selectedSpot.latitude},${selectedSpot.longitude}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pop-button google-map-route-btn animate-fade-in-up"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  width: '100%',
-                  backgroundColor: '#ffffff',
-                  border: '2px solid #e2e8f0',
-                  padding: '12px',
-                  fontSize: '12px',
-                  color: '#475569',
-                  fontWeight: '800',
-                  textDecoration: 'none',
-                  borderRadius: '16px',
-                  boxShadow: '0 4px 10px rgba(0,0,0,0.02)',
-                  marginTop: '16px',
-                  transition: 'transform 0.2s'
-                }}
-              >
-                🗺️ Googleマップで経路案内
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-
-              {/* チェックイン＆Xシェアアクションエリア */}
-              <div className="checkin-action-area" style={{ marginTop: '20px', position: 'relative' }}>
-                {isCheckinAnimating && (
-                  <div style={{
-                    position: 'absolute',
-                    inset: 0,
-                    zIndex: 50,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    pointerEvents: 'none'
-                  }}>
-                    <div className="stamp-effect-big" style={{
-                      fontWeight: 900,
-                      fontSize: '14px',
-                      color: '#ffffff',
-                      letterSpacing: '0.1em',
-                      background: 'linear-gradient(135deg, var(--color-equal-love) 0%, var(--color-joint) 100%)',
-                      padding: '10px 20px',
-                      borderRadius: '9999px',
-                      boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
-                      border: '3px solid #ffffff'
-                    }}>
-                      💮 巡礼達成！ 💮
-                    </div>
-                  </div>
-                )}
-
-                {checkins.some(c => c.spot_id === selectedSpot.id) ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <button 
-                      onClick={() => handleCheckin(selectedSpot)}
-                      className="pop-button checked-in-btn font-black animate-fade-in-up"
-                      style={{ width: '100%', borderRadius: '16px' }}
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      巡礼済み！（タップで取り消し）
-                    </button>
-
-                    {/* 【Xシェア機能】 */}
-                    <button 
-                      onClick={() => handleXShare(selectedSpot)}
-                      className="pop-button animate-fade-in-up"
-                      style={{
-                        width: '100%',
-                        background: '#000000',
-                        color: '#ffffff',
-                        padding: '12px',
-                        fontSize: '12px',
-                        borderRadius: '16px',
-                        fontWeight: '800',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                        border: '2px solid rgba(255,255,255,0.1)'
-                      }}
-                    >
-                      <span style={{ fontFamily: 'system-ui', fontSize: '14px', marginRight: '4px', fontWeight: 'bold' }}>𝕏</span>
-                      Xでポストする
-                    </button>
-                  </div>
-                ) : (
-                  <button 
-                    onClick={() => handleCheckin(selectedSpot)}
-                    disabled={isGpsLocating}
-                    className="pop-button checkin-btn font-black"
-                    style={{
-                      width: '100%',
-                      borderRadius: '16px',
-                      cursor: isGpsLocating ? 'not-allowed' : 'pointer',
-                      opacity: isGpsLocating ? 0.8 : 1
-                    }}
-                  >
-                    <Compass className="w-4 h-4 text-white stroke-[2.5]" />
-                    {isGpsLocating ? '位置情報を判定中... 📍' : 'ここに巡礼する（チェックイン）'}
-                  </button>
-                )}
-
-                {/* 🏆 手動巡礼済みトグルボタン */}
-                <div style={{
-                  marginTop: '16px',
-                  paddingTop: '12px',
-                  borderTop: '1px dashed #cbd5e1',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '8px'
-                }}>
-                  <span style={{ fontSize: '11px', fontWeight: '800', color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    👑 遠隔から手動で「行った！」にする
-                  </span>
-                  <button
-                    onClick={() => {
-                      if (!authSession) {
-                        setBlockMessage("聖地を手動チェックインして巡礼を記録するには、無料のアカウント登録が必要です🗺️✨");
-                        setShowBlockModal(true);
-                        return;
-                      }
-                      const isVisited = checkins.some(c => c.spot_id === selectedSpot.id);
-                      const originalCheckins = [...checkins];
-                      
-                      if (isVisited) {
-                        setCheckins(checkins.filter(c => c.spot_id !== selectedSpot.id));
-                        setTimeout(() => {
-                          try { db.removeCheckIn(selectedSpot.id); } catch(e) { setCheckins(originalCheckins); }
-                        }, 50);
-                      } else {
-                        const newCheckIn: CheckIn = {
-                          id: 'temp_' + Date.now(),
-                          user_id: currentUser.id,
-                          spot_id: selectedSpot.id,
-                          visited_at: new Date().toISOString(),
-                          is_manual: true
-                        };
-                        setCheckins([...checkins, newCheckIn]);
-                        setIsCheckinAnimating(true);
-                        setTimeout(() => {
-                          setIsCheckinAnimating(false);
-                        }, 1200);
-
-                        setTimeout(() => {
-                          try { db.addCheckIn(selectedSpot.id, true); } catch(e) { setCheckins(originalCheckins); }
-                        }, 50);
-                      }
-                    }}
-                    className="pop-button"
-                    style={{
-                      padding: '6px 14px',
-                      fontSize: '11px',
-                      borderRadius: '12px',
-                      fontWeight: '900',
-                      backgroundColor: checkins.some(c => c.spot_id === selectedSpot.id) ? '#fef08a' : '#f59e0b',
-                      color: checkins.some(c => c.spot_id === selectedSpot.id) ? '#78350f' : '#ffffff',
-                      border: '2px solid',
-                      borderColor: checkins.some(c => c.spot_id === selectedSpot.id) ? '#fde047' : '#d97706',
-                      boxShadow: '0 2px 5px rgba(0,0,0,0.02)',
-                      transition: 'all 0.2s',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {checkins.some(c => c.spot_id === selectedSpot.id) ? '行った済みの取り消し' : '行った！'}
-                  </button>
-                </div>
-              </div>
-
-            </div>
-          )}
-        </div>
+        <MobileBottomNav
+          activeTab={
+            isMobileMenuOpen && rightPanelTab === 'mission'
+              ? 'checkin'
+              : isMobileMenuOpen && rightPanelTab === 'mypage'
+                ? 'mypage'
+                : activeView === 'list'
+                  ? 'list'
+                  : 'map'
+          }
+          onSelectTab={(tab: MobileNavTab) => {
+            if (tab === 'map') {
+              setIsMobileMenuOpen(false);
+              setActiveView('map');
+            } else if (tab === 'list') {
+              setIsMobileMenuOpen(false);
+              closeMobileSheet();
+              setActiveView('list');
+            } else if (tab === 'checkin') {
+              closeMobileSheet();
+              setRightPanelTab('mission');
+              setIsMobileMenuOpen(true);
+            } else if (tab === 'mypage') {
+              closeMobileSheet();
+              setRightPanelTab('mypage');
+              setIsMobileMenuOpen(true);
+            }
+          }}
+          checkinCount={checkins.length}
+          hidden={(activeView === 'map' && mobileSheetState === 'full') || isMobileKeyboardOpen}
+        />
       )}
 
       {/* 📜 利用規約・免責事項モーダル */}

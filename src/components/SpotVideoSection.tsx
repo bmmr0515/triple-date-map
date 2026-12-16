@@ -11,6 +11,7 @@ export interface SpotVideoSectionProps {
     youtube_url?: string;
     youtube_title?: string;
     workKey?: string;
+    relatedYoutubeIds?: string[];
   };
   /** スポット固有の動画タイトル（未指定時はデフォルト） */
   title?: string;

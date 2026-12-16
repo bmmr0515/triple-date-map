@@ -69,7 +69,7 @@ const linkifyUrls = (text) => {
 
 // 📺 スポット動画解決関数（代表動画1件＋重複排除）
 const resolveSpotVideos = (spot) => {
-  const candidates = [spot.youtubeId, spot.youtube_url];
+  const candidates = [spot.youtubeId, spot.youtube_url, ...(spot.relatedYoutubeIds || [])];
   const normalizedIds = candidates.map(extractYouTubeVideoId).filter(Boolean);
   const uniqueIds = Array.from(new Set(normalizedIds));
   return {
@@ -736,6 +736,12 @@ const buildPageContent = (route) => {
 
           <!-- 聖地解説セクション -->
           <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 28px; margin-bottom: 24px;">
+            ${(s.visitPolicy === 'no_public_access' || s.visitPolicy === 'exterior_only') ? `
+            <div role="alert" style="background: #fef2f2; border: 2px solid #f87171; border-radius: 14px; padding: 14px 16px; margin-bottom: 20px; color: #991b1b;">
+              <strong style="display: block; font-size: 14px;">⚠️ 一般の聖地巡礼を目的とした訪問はできません</strong>
+              ${/高等学校|高校|中学校|小学校|学園|大学|中等教育学校|短期大学/.test(s.name) ? '<p style="margin: 6px 0 0 0; font-size: 12.5px; color: #7f1d1d;">現役の学校施設のため、正門前での撮影や、生徒・教職員・関係者が映り込む撮影もお控えください。</p>' : ''}
+            </div>
+            ` : ''}
             <h2 style="font-size: 18px; font-weight: bold; color: #0f172a; margin-top: 0; border-left: 4px solid #ff6897; padding-left: 10px;">
               📖 聖地・ロケ地としての詳しい解説
             </h2>

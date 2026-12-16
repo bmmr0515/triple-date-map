@@ -92,6 +92,7 @@ export function resolveSpotVideos(
     youtubeId?: string;
     youtube_url?: string;
     workKey?: string;
+    relatedYoutubeIds?: string[];
   },
   additionalSources?: (string | null | undefined)[]
 ): SpotVideoResolution {
@@ -103,11 +104,13 @@ export function resolveSpotVideos(
   //    ① スポット自身の youtubeId (明示指定)
   //    ② 作品マスターの公式 youtubeId
   //    ③ スポットの youtube_url
-  //    ④ その他追加ソース
+  //    ④ スポットの relatedYoutubeIds (2本目以降の関連動画)
+  //    ⑤ その他追加ソース
   const candidates: (string | null | undefined)[] = [
     spot.youtubeId,
     officialVideoId,
     spot.youtube_url,
+    ...(spot.relatedYoutubeIds || []),
     ...(additionalSources || [])
   ];
 

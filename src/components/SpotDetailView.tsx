@@ -102,6 +102,8 @@ export const SpotDetailView: React.FC<SpotDetailProps> = ({ spot, allSpots, onNa
 
   const cleanDescription = getCleanDescription();
   const showAds = Boolean(spot.seoIndexEligible && spot.adsEligible && spot.contentReviewed);
+  const isRestricted = spot.visitPolicy === 'no_public_access' || spot.visitPolicy === 'exterior_only';
+  const isSchool = /高等学校|高校|中学校|小学校|学園|大学|中等教育学校|短期大学/.test(spot.name);
 
   return (
     <div style={{ maxWidth: '800px', margin: '40px auto', padding: '24px', background: '#ffffff', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.04)' }}>
@@ -279,6 +281,21 @@ export const SpotDetailView: React.FC<SpotDetailProps> = ({ spot, allSpots, onNa
           )}
         </div>
       </div>
+
+      {/* 立入制限・訪問不可バナー（目立つ位置に表示） */}
+      {isRestricted && (
+        <div role="alert" style={{ padding: '14px 16px', background: '#fef2f2', border: '2px solid #f87171', borderRadius: '14px', marginBottom: '20px', color: '#991b1b', fontSize: '13px', lineHeight: '1.6' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', fontSize: '14px', marginBottom: isSchool ? '6px' : '0' }}>
+            <ShieldAlert size={18} />
+            <span>一般の聖地巡礼を目的とした訪問はできません</span>
+          </div>
+          {isSchool && (
+            <p style={{ margin: 0, fontSize: '12.5px', color: '#7f1d1d' }}>
+              現役の学校施設のため、正門前での撮影や、生徒・教職員・関係者が映り込む撮影もお控えください。
+            </p>
+          )}
+        </div>
+      )}
 
       {/* スポット解説 */}
       {cleanDescription && (

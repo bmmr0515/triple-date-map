@@ -76,12 +76,15 @@ export interface SpotProductLink {
   isAffiliate: boolean;
 }
 
+export type VisitPolicy = 'public' | 'reservation_required' | 'exterior_only' | 'no_public_access';
+
 export interface Spot {
   id: string;
   name: string;
   short_name?: string;
   operatorName?: string;
   group: "=LOVE" | "≠ME" | "≒JOY" | "合同";
+  visitPolicy?: VisitPolicy;
 
   category: "MVロケ地" | "ライブ会場" | "聖地店舗" | "飲食店・その他" | "ジャケット・アーティスト写真撮影地" | "番組・広告・PR動画撮影地";
   description: string;
@@ -92,6 +95,7 @@ export interface Spot {
   youtube_url?: string;
   youtubeId?: string;
   workKey?: string;
+  relatedYoutubeIds?: string[];
 
   tags?: string[];
   reward_title?: string;
@@ -171,7 +175,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "facility",
         "accuracyReason": "施設自体は特定できているが、施設内の具体的な撮影位置は一般非公開または特定困難なため代表入口等にピンを設定",
         "youtubeId": "zXR_xhihDOQ",
-        "workKey": "documentary-of-love-episode0"
+        "workKey": "documentary-of-love-episode0",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-tsunoshima",
@@ -385,7 +390,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "メジャーデビュー曲『秘密インシデント』の撮影が行われた学校スタジオ。屋上での爽やかなダンスシーンや、誰もが経験した「青春のきらめき」をギュッと詰め込んだようなロケーション。ノイミーの「青さ」を象徴する重要スポット。\n\n⚠️聖地巡礼に関する重要なお願い\n撮影スタジオとして運営されている私有地のため、関係者以外の敷地内立ち入りは禁止されています。周辺公道からの見学時も近隣住民や交通への配慮をお願いいたします。",
         "coordinateAccuracy": "facility",
         "youtubeId": "dpSgsHxhWbA",
-        "workKey": "work-dpSgsHxhWbA"
+        "workKey": "work-dpSgsHxhWbA",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-ashizuri",
@@ -420,7 +426,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "1stシングル『体育館ディスコ』の舞台となった廃校スタジオ。ニアジョイカラーの黄色に装飾された体育館で、フレッシュなエネルギーを爆発させて踊るメンバーの姿が焼き付いている。ニアジョイのハッピーオーラを感じられる場所。\n\n⚠️聖地巡礼に関する重要なお願い\n撮影・ハウススタジオとして運営されているため、予約利用者以外の敷地内への無断立ち入りや見学は固く禁止されています。外観を遠くから眺めるのみにしてください。",
         "coordinateAccuracy": "facility",
         "youtubeId": "pwT02lNsloU",
-        "workKey": "work-pwT02lNsloU"
+        "workKey": "work-pwT02lNsloU",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-lockhart",
@@ -456,7 +463,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "映像内の背景構造物（街灯、手すり、特徴的な駅の改札やホーム、看板アングル）が現地写真や地図と完全に一致し、具体的な撮影位置を特定",
         "youtubeId": "Q1-yYjZqk7o",
-        "workKey": "the-5th"
+        "workKey": "the-5th",
+        "visitPolicy": "exterior_only"
     },
     {
         "id": "spot-real-fujikyu-land",
@@ -563,7 +571,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『ラストチャンス、ラストダンス』のMV撮影地。美しい木造校舎を背景に、切ない恋の終わりと始まりを描いた青春の痛みと眩しさが詰まったエモすぎるロケ地。\n【⚠️重要な注意】現在も生徒が通う「現役の公立中学校」です。関係者以外の敷地内への無断立ち入り、生徒が映り込む形での撮影、不審に思われる長時間の滞在は絶対に禁止です！見学は公道からごく遠巻きに外観を眺める程度に留め、生徒や学校関係者への配慮を徹底してください。",
         "coordinateAccuracy": "facility",
         "youtubeId": "TN--u8kgVM0",
-        "workKey": "work-TN--u8kgVM0"
+        "workKey": "work-TN--u8kgVM0",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-kotakizawa-camp",
@@ -616,7 +625,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "≒JOYの2ndソング『笑って フラジール』のロケ地。学校の屋上や体育館で、不器用ながらも前を向いて「笑って！」とエールを送る姿に、多くのファンが救われたニアジョイの応援歌としての原点。\n\n⚠️聖地巡礼に関する重要なお願い\n現在も生徒が通う現役の学校施設です。敷地内への無断立ち入りや、生徒が映り込む形での撮影、周辺での長時間の滞留は絶対に禁止です。巡礼の際は公道から静かに校舎を眺める程度に留めてください。",
         "coordinateAccuracy": "facility",
         "youtubeId": "YCbV-2dCyiM",
-        "workKey": "work-YCbV-2dCyiM"
+        "workKey": "work-YCbV-2dCyiM",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-mitagawa-school",
@@ -633,7 +643,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『今日も君の夢を見たんだ』のロケ地となった中学校跡地。自然豊かな環境の中で、メンバーたちが無邪気に笑い合う多幸感あふれる映像が撮影された、ピースフルな空間。\n\n⚠️聖地巡礼に関する重要なお願い\n現在は廃校となっており、自治体（フィルムコミッション）が管理していますが、当面の間は撮影受け入れ自体が休止されています。敷地内への無断立ち入りは厳禁です。周辺から雰囲気を味わう程度にしましょう。",
         "coordinateAccuracy": "facility",
         "youtubeId": "2ltZx6FkU4w",
-        "workKey": "work-2ltZx6FkU4w"
+        "workKey": "work-2ltZx6FkU4w",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-kisarazu-warehouse",
@@ -651,7 +662,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "映像内の背景構造物（街灯、手すり、特徴的な駅の改札やホーム、看板アングル）が現地写真や地図と完全に一致し、具体的な撮影位置を特定",
         "youtubeId": "qUzXtUsVgH8",
-        "workKey": "work-qUzXtUsVgH8"
+        "workKey": "work-qUzXtUsVgH8",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-ushiku-chateau",
@@ -741,7 +753,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "映像内の背景構造物（街灯、手すり、特徴的な駅の改札やホーム、看板アングル）が現地写真や地図と完全に一致し、具体的な撮影位置を特定",
         "youtubeId": "w0N0TiOlAY0",
-        "workKey": "caution"
+        "workKey": "caution",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-yamanashi-eiwa",
@@ -758,7 +771,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "冬の定番曲『僕らの制服クリスマス』のMV撮影地。大学院棟前の広場をはじめ、キャンパス全体を使ってマフラーを巻いたメンバーたちの甘酸っぱい青春ストーリーが撮影された。冬が来るたびに訪れたくなるエモすぎる学校ロケ地。\n\n⚠️聖地巡礼に関する重要なお願い\n現在も学生が通う現役の大学キャンパスです。関係者以外の無断立ち入りや、学生が映り込む撮影は厳禁です。大学祭など一般開放されている日を狙うか、外観を遠巻きに眺めるに留めてください。",
         "coordinateAccuracy": "facility",
         "youtubeId": "YIjPbF-dKQA",
-        "workKey": "work-YIjPbF-dKQA"
+        "workKey": "work-YIjPbF-dKQA",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-kawaguchiko-music-forest",
@@ -1000,7 +1014,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "美しいダンスパートが撮影された特徴的な建築の広場。",
         "coordinateAccuracy": "facility",
         "youtubeId": "20QJax8CwQo",
-        "workKey": "work-20QJax8CwQo"
+        "workKey": "work-20QJax8CwQo",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-trigger-tute",
@@ -1020,7 +1035,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "卒業式のキスシーンが撮影された場所。",
         "coordinateAccuracy": "facility",
         "youtubeId": "20QJax8CwQo",
-        "workKey": "work-20QJax8CwQo"
+        "workKey": "work-20QJax8CwQo",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-trigger-jissen",
@@ -1040,7 +1056,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "佐々木舞香がビル街を見つめるシーンの撮影地。",
         "coordinateAccuracy": "facility",
         "youtubeId": "20QJax8CwQo",
-        "workKey": "work-20QJax8CwQo"
+        "workKey": "work-20QJax8CwQo",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-trigger-mimosa",
@@ -1114,7 +1131,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "7thシングル『CAMEO』のジャケット写真撮影地です。独特な廃墟感・倉庫感のあるおしゃれなスタジオで、メンバーたちのエキゾチックでクールな衣装が非常に映えるビジュアルとなりました。\n【住所】千葉県木更津市中里2-1-14\n\n⚠️聖地巡礼に関する重要なお願い\n商業用の撮影スタジオ（私有地）です。一般の方の立ち入りや見学は一切禁止されています。巡礼の際は外観を遠目に見る程度に留め、近隣への配慮と安全確保を最優先にしてください。",
         "coordinateAccuracy": "facility",
         "youtubeId": "iEYwHScdJFQ",
-        "workKey": "cameo"
+        "workKey": "cameo",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-lockhart-shukusai",
@@ -1310,7 +1328,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "映像内の背景構造物（街灯、手すり、特徴的な駅の改札やホーム、看板アングル）が現地写真や地図と完全に一致し、具体的な撮影位置を特定",
         "youtubeId": "TA0oDNGCFHQ",
-        "workKey": "sweetest-girl"
+        "workKey": "sweetest-girl",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-me-hawaiians",
@@ -1464,7 +1483,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "facility",
         "accuracyReason": "施設自体は特定できているが、施設内の具体的な撮影位置は一般非公開または特定困難なため代表入口等にピンを設定",
         "youtubeId": "aXp14lrdymc",
-        "workKey": "haitateki-fighter"
+        "workKey": "haitateki-fighter",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-me-fighter-sptv",
@@ -1510,7 +1530,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "映像内の背景構造物（街灯、手すり、特徴的な駅の改札やホーム、看板アングル）が現地写真や地図と完全に一致し、具体的な撮影位置を特定",
         "youtubeId": "pZ03uFm0sSc",
-        "workKey": "work-pZ03uFm0sSc"
+        "workKey": "work-pZ03uFm0sSc",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-joy-kyunkawa-patio18",
@@ -1700,7 +1721,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『スイートシックスティーン』MVロケ地です。\n【住所】〒296-0001 千葉県鴨川市横渚８１５",
         "coordinateAccuracy": "facility",
         "youtubeId": "GuvkL9Gz9P0",
-        "workKey": "work-GuvkL9Gz9P0"
+        "workKey": "work-GuvkL9Gz9P0",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-joy-byun1",
@@ -1710,6 +1732,9 @@ const INITIAL_SPOTS: Spot[] = [
         "latitude": 36.1825,
         "longitude": 140.4132,
         "event_date": "2023-07-19",
+        "youtube_title": "🎥 関連映像: ≒JOY『大空、ビュンと』公式MV",
+        "youtubeId": "pCd1pWJW2SU",
+        "workKey": "work-pCd1pWJW2SU",
         "tags": [
             "大空、ビュンと巡礼"
         ],
@@ -1726,6 +1751,9 @@ const INITIAL_SPOTS: Spot[] = [
         "latitude": 36.1826,
         "longitude": 140.4131,
         "event_date": "2023-07-19",
+        "youtube_title": "🎥 関連映像: ≒JOY『大空、ビュンと』公式MV",
+        "youtubeId": "pCd1pWJW2SU",
+        "workKey": "work-pCd1pWJW2SU",
         "tags": [
             "大空、ビュンと巡礼"
         ],
@@ -1742,6 +1770,9 @@ const INITIAL_SPOTS: Spot[] = [
         "latitude": 36.1824,
         "longitude": 140.413,
         "event_date": "2023-07-19",
+        "youtube_title": "🎥 関連映像: ≒JOY『大空、ビュンと』公式MV",
+        "youtubeId": "pCd1pWJW2SU",
+        "workKey": "work-pCd1pWJW2SU",
         "tags": [
             "大空、ビュンと巡礼"
         ],
@@ -1758,6 +1789,9 @@ const INITIAL_SPOTS: Spot[] = [
         "latitude": 36.1827,
         "longitude": 140.4133,
         "event_date": "2023-07-19",
+        "youtube_title": "🎥 関連映像: ≒JOY『大空、ビュンと』公式MV",
+        "youtubeId": "pCd1pWJW2SU",
+        "workKey": "work-pCd1pWJW2SU",
         "tags": [
             "大空、ビュンと巡礼"
         ],
@@ -1774,6 +1808,9 @@ const INITIAL_SPOTS: Spot[] = [
         "latitude": 35.6595,
         "longitude": 139.7005,
         "event_date": "2023-07-19",
+        "youtube_title": "🎥 関連映像: ≒JOY『大空、ビュンと』公式MV",
+        "youtubeId": "pCd1pWJW2SU",
+        "workKey": "work-pCd1pWJW2SU",
         "tags": [
             "大空、ビュンと巡礼"
         ],
@@ -1790,6 +1827,9 @@ const INITIAL_SPOTS: Spot[] = [
         "latitude": 35.6744,
         "longitude": 139.6644,
         "event_date": "2023-07-19",
+        "youtube_title": "🎥 関連映像: ≒JOY『大空、ビュンと』公式MV",
+        "youtubeId": "pCd1pWJW2SU",
+        "workKey": "work-pCd1pWJW2SU",
         "tags": [
             "大空、ビュンと巡礼"
         ],
@@ -1806,6 +1846,9 @@ const INITIAL_SPOTS: Spot[] = [
         "latitude": 35.6179,
         "longitude": 139.6757,
         "event_date": "2023-07-19",
+        "youtube_title": "🎥 関連映像: ≒JOY『大空、ビュンと』公式MV",
+        "youtubeId": "pCd1pWJW2SU",
+        "workKey": "work-pCd1pWJW2SU",
         "reward_title": "大空を駆ける者",
         "tags": [
             "大空、ビュンと巡礼",
@@ -1813,7 +1856,8 @@ const INITIAL_SPOTS: Spot[] = [
         ],
         "address": "〒152-0031 東京都目黒区中根１丁目７−２３ ＳＴビル",
         "description": "『大空、ビュンと』巡礼スポット⑦（ゴール）。\n【住所】〒152-0031 東京都目黒区中根１丁目７−２３ ＳＴビル",
-        "coordinateAccuracy": "facility"
+        "coordinateAccuracy": "facility",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-joy-exult",
@@ -1846,7 +1890,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "≒JOYの人気曲『電話番号教えて』のMVロケ地。広大な大学キャンパスを舞台に、ニアジョイメンバーたちの青春感あふれるシーンが撮影された。静岡屈指の国公立大学のキャンパスで、MVの爽やかな世界観が見事に表現されている。\n\n⚠️聖地巡礼に関する重要なお願い\n現在も学生が通う現役の大学キャンパスです。敷地内への無断立ち入りや、学生の迷惑になる長時間の滞留・撮影はご遠慮ください。\n【住所】〒422-8002 静岡県静岡市駿河区谷田52-1",
         "coordinateAccuracy": "facility",
         "youtubeId": "KZ0_Q66AgLk",
-        "workKey": "work-KZ0_Q66AgLk"
+        "workKey": "work-KZ0_Q66AgLk",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-joy-denwabango2",
@@ -1863,7 +1908,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "≒JOYの人気曲『電話番号教えて』のMVロケ地。神奈川県横浜市鶴見区に位置する女子校で、制服姿のメンバーたちが青春ストーリーを繰り広げた。学校という舞台がMVの「好きな人に電話番号を聞けない」という切ない世界観にピッタリとはまった名ロケ地。\n\n⚠️聖地巡礼に関する重要なお願い\n現在も生徒が通う現役の高校です。敷地内への無断立ち入り、生徒が映り込む撮影、長時間の滞留は絶対に禁止です。公道から静かに外観を眺める程度に留めてください。\n【住所】〒230-0074 神奈川県横浜市鶴見区北寺尾4丁目10-13",
         "coordinateAccuracy": "facility",
         "youtubeId": "KZ0_Q66AgLk",
-        "workKey": "work-KZ0_Q66AgLk"
+        "workKey": "work-KZ0_Q66AgLk",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-joy-denwabango-dance",
@@ -2314,7 +2360,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "=LOVE『超特急逃走中』のMV撮影が行われたプラザ習志野です。推しを追いかけるドキドキ感と疾走感あふれる楽曲の世界観が詰まった場所。メンバーたちが駆け抜けたエネルギッシュな空間をぜひ現地で体感してください。\n\n⚠️聖地巡礼に関する重要なお願い\nこちらは現在も学生が通う現役の大学キャンパスです。時期や時間帯によっては関係者以外の立ち入りが制限されている場合があります。敷地内に入る際は、必ず正門の警備員や窓口等で見学の許可を取るようにしてください。また、授業や学生生活の妨げにならないよう、マナーとモラルを厳守した節度ある行動をお願いいたします。",
         "coordinateAccuracy": "facility",
         "youtubeId": "d20dEAtbL08",
-        "workKey": "work-d20dEAtbL08"
+        "workKey": "work-d20dEAtbL08",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-nihon-u-garden",
@@ -2334,7 +2381,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『超特急逃走中』に登場する中央庭園です。広々としたキャンパス内で、キュートでハイテンションなパフォーマンスが繰り広げられた聖地。緑豊かな風景とともに、MVのシーンを思い出しながら散策するのがおすすめです。\n\n⚠️聖地巡礼に関する重要なお願い\nこちらは現在も学生が通う現役の大学キャンパスです。時期や時間帯によっては関係者以外の立ち入りが制限されている場合があります。敷地内に入る際は、必ず正門の警備員や窓口等で見学の許可を取るようにしてください。また、授業や学生生活の妨げにならないよう、マナーとモラルを厳守した節度ある行動をお願いいたします。",
         "coordinateAccuracy": "facility",
         "youtubeId": "d20dEAtbL08",
-        "workKey": "work-d20dEAtbL08"
+        "workKey": "work-d20dEAtbL08",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-nihon-u-tp15",
@@ -2354,7 +2402,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『超特急逃走中』のロケ地となったテクノプレース15の西側エリアです。ハイスピードで駆け抜けるようなリズムに合わせて、メンバーの勢いと楽しさが弾けたスポット。同じ画角を探して記念撮影を楽しんでみてください。\n\n⚠️聖地巡礼に関する重要なお願い\nこちらは現在も学生が通う現役の大学キャンパスです。時期や時間帯によっては関係者以外の立ち入りが制限されている場合があります。敷地内に入る際は、必ず正門の警備員や窓口等で見学の許可を取るようにしてください。また、授業や学生生活の妨げにならないよう、マナーとモラルを厳守した節度ある行動をお願いいたします。",
         "coordinateAccuracy": "facility",
         "youtubeId": "d20dEAtbL08",
-        "workKey": "work-d20dEAtbL08"
+        "workKey": "work-d20dEAtbL08",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-nihon-u-sphall",
@@ -2374,7 +2423,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "同じく『超特急逃走中』の撮影で使用されたスポーツホールです。ライブの高揚感と熱量がそのまま伝わってくるような、元気いっぱいのシーンが印象的な聖地。楽曲を聴きながらテンションを上げて巡礼しましょう！\n\n⚠️聖地巡礼に関する重要なお願い\nこちらは現在も学生が通う現役の大学キャンパスです。時期や時間帯によっては関係者以外の立ち入りが制限されている場合があります。敷地内に入る際は、必ず正門の警備員や窓口等で見学の許可を取るようにしてください。また、授業や学生生活の妨げにならないよう、マナーとモラルを厳守した節度ある行動をお願いいたします。",
         "coordinateAccuracy": "facility",
         "youtubeId": "d20dEAtbL08",
-        "workKey": "work-d20dEAtbL08"
+        "workKey": "work-d20dEAtbL08",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-nihon-u-road",
@@ -2395,7 +2445,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "facility",
         "accuracyReason": "施設自体は特定できているが、施設内の具体的な撮影位置は一般非公開または特定困難なため代表入口等にピンを設定",
         "youtubeId": "d20dEAtbL08",
-        "workKey": "work-d20dEAtbL08"
+        "workKey": "work-d20dEAtbL08",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-special-national-stadium",
@@ -2435,7 +2486,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "映像内の背景構造物（街灯、手すり、特徴的な駅の改札やホーム、看板アングル）が現地写真や地図と完全に一致し、具体的な撮影位置を特定",
         "youtubeId": "Bco8bY9r_H4",
-        "workKey": "work-Bco8bY9r_H4"
+        "workKey": "work-Bco8bY9r_H4",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-gekiyakuchu-fujisanmesse",
@@ -2618,7 +2670,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "映像内の背景構造物（街灯、手すり、特徴的な駅の改札やホーム、看板アングル）が現地写真や地図と完全に一致し、具体的な撮影位置を特定",
         "youtubeId": "2udLA8-QuD8",
-        "workKey": "work-2udLA8-QuD8"
+        "workKey": "work-2udLA8-QuD8",
+        "visitPolicy": "exterior_only"
     },
     {
         "id": "spot-real-lovesong-toei5",
@@ -2667,14 +2720,23 @@ const INITIAL_SPOTS: Spot[] = [
         "youtube_url": "https://www.youtube.com/embed/1Cy9oaBAxns",
         "reward_title": "VERITASの語り部",
         "address": "〒270-2223 千葉県松戸市秋山600",
-        "description": "MV『内緒バナシ』のロケ地。松戸市にある光英VERITAS中学校・高等学校。\n\n⚠️聖地巡礼に関する重要なお願い\n現役の学校施設です。関係者以外の無断立ち入りや、生徒が映り込む形での撮影は絶対に禁止です。",
+        "description": "千葉県松戸市にある学校施設です。=LOVEの『内緒バナシ』をはじめ、≠ME 1stアルバム収録曲『偶然シンフォニー』のMusic Videoでも、第一体育室や屋上、教室、廊下、グラウンドなどの校内各所が撮影に使用されました。\n\n【公式サイト】\n光英VERITAS中学校・高等学校：https://www.veritas.ed.jp/\n\n【関連公式動画】\n・=LOVE『内緒バナシ』公式MV：https://www.youtube.com/watch?v=1Cy9oaBAxns\n・≠ME『偶然シンフォニー』公式MV：https://www.youtube.com/watch?v=RaLP7E2XTwg\n\n⚠️聖地巡礼に関する重要なお願い\n現役の学校施設です。関係者以外の無断立ち入りや、生徒が映り込む形での撮影は絶対に禁止です。",
         "coordinateAccuracy": "facility",
         "tags": [
+            "内緒バナシ",
+            "偶然シンフォニー",
+            "≠ME",
             "君の第3ボタン",
             "君を見かけた"
         ],
         "youtubeId": "1Cy9oaBAxns",
-        "workKey": "work-1Cy9oaBAxns"
+        "workKey": "work-1Cy9oaBAxns",
+        "relatedYoutubeIds": [
+            "RaLP7E2XTwg"
+        ],
+        "operatorUrl": "https://www.veritas.ed.jp/",
+        "last_confirmed_date": "2026-12-15",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-naisho-sengen",
@@ -2710,7 +2772,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "映像内の背景構造物（街灯、手すり、特徴的な駅の改札やホーム、看板アングル）が現地写真や地図と完全に一致し、具体的な撮影位置を特定",
         "youtubeId": "4xBmuiQNGdc",
-        "workKey": "work-4xBmuiQNGdc"
+        "workKey": "work-4xBmuiQNGdc",
+        "visitPolicy": "exterior_only"
     },
     {
         "id": "spot-real-kamogawa-seaside-base",
@@ -2877,7 +2940,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "ファンとアイドルの深い絆をテーマにした＝LOVEの17thシングル『絶対アイドル辞めないで』のMV撮影が行われたスタジオ。メンバーが華麗なパフォーマンスを披露した撮影の舞台です。\n\n住所: 〒216-0011 神奈川県川崎市宮前区犬蔵２丁目１７−７\n\n⚠️聖地巡礼に関する重要なお願い\n商業用の撮影スタジオ（私有地）です。一般の方の立ち入りや見学は一切禁止されています。周辺道路など近隣への迷惑になる行為も絶対にやめましょう。外観を遠目に見る程度に留めてください。",
         "coordinateAccuracy": "facility",
         "youtubeId": "17NBPoc78oM",
-        "workKey": "work-17NBPoc78oM"
+        "workKey": "work-17NBPoc78oM",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-todoitelove-urawalutheran",
@@ -2898,7 +2962,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "齊藤なぎさ初センター曲『届いてLOVE YOU♡』のMVロケ地。メンバーたちが学校を舞台に、甘酸っぱいスクールライフや告白ストーリーを演じた聖地です。\n\n住所: 〒330-0051 埼玉県さいたま市緑区大崎３６４２\n\n⚠️聖地巡礼に関する重要なお願い\n現在も生徒が通う「現役の私立学校」です。関係者以外の敷地内への無断立ち入り、生徒が映り込む形での撮影、周辺での長時間の滞留は絶対に禁止です！訪問時はマナーを守り、遠巻きに外観を眺める程度に留めてください。",
         "coordinateAccuracy": "facility",
         "youtubeId": "RxcNhst20uw",
-        "workKey": "love-you"
+        "workKey": "love-you",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-kimiwata-longwood",
@@ -2920,7 +2985,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "映像内の背景構造物（街灯、手すり、特徴的な駅の改札やホーム、看板アングル）が現地写真や地図と完全に一致し、具体的な撮影位置を特定",
         "youtubeId": "juImxVpogRY",
-        "workKey": "work-juImxVpogRY"
+        "workKey": "work-juImxVpogRY",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-pokepark-yomiuri",
@@ -3460,7 +3526,8 @@ const INITIAL_SPOTS: Spot[] = [
         "last_confirmed_date": "2026-08-09",
         "coordinateAccuracy": "facility",
         "youtubeId": "iIcpiUg_7NQ",
-        "workKey": "summer-haze"
+        "workKey": "summer-haze",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-summerhaze-imaginus",
@@ -3692,7 +3759,8 @@ const INITIAL_SPOTS: Spot[] = [
         "address": "〒160-0006 東京都新宿区舟町7-47",
         "description": "≠ME 12th両A面シングル『愛くださいませ／ここでファーストキッス』のアーティスト写真・ジャケット撮影地です。",
         "coordinateAccuracy": "exact",
-        "workKey": "work-oWRCXGvcU9s"
+        "workKey": "work-oWRCXGvcU9s",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-kisarazu-mokuzai-port-warehouse",
@@ -3713,7 +3781,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『ここでファーストキッス』MVのロケ地。巨大な倉庫を生かした印象的なパフォーマンスシーンが撮影されました。\n\n⚠️ 注意：施設内への無断立ち入り禁止。敷地内への無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "visitor_notes": "施設内への無断立ち入り禁止。敷地内への無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "coordinateAccuracy": "exact",
-        "workKey": "work-UQ8-9SKYApo"
+        "workKey": "work-UQ8-9SKYApo",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-harborcity-soga-p2",
@@ -3754,7 +3823,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『愛くださいませ』MVに登場する教会。荘厳な建築が、楽曲の祈りや愛を感じさせる世界観を作り上げています。\n\n⚠️ 注意：礼拝や施設利用者を最優先し、撮影目的だけでの無断立ち入りは行わないでください。",
         "visitor_notes": "礼拝や施設利用者を最優先し、撮影目的だけでの無断立ち入りは行わないでください。",
         "coordinateAccuracy": "exact",
-        "workKey": "work-oWRCXGvcU9s"
+        "workKey": "work-oWRCXGvcU9s",
+        "visitPolicy": "exterior_only"
     },
     {
         "id": "spot-real-kirigaoka-shopping-street",
@@ -3856,7 +3926,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『夏はジュエリー』MVの撮影地。鎌倉らしい落ち着いた建物と庭が、夏の物語を彩っています。\n\n⚠️ 注意：一般住宅・私有地の場合は外観のみ。無断立ち入り禁止。敷地内への無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "visitor_notes": "一般住宅・私有地の場合は外観のみ。無断立ち入り禁止。敷地内への無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "coordinateAccuracy": "exact",
-        "workKey": "work-kIm4dcF6XDY"
+        "workKey": "work-kIm4dcF6XDY",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-zaimokuza-beach",
@@ -3959,7 +4030,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『サマーツインテール』の学校シーンが撮影された場所です。\n\n⚠️ 注意：学校敷地内への無断立ち入り禁止。敷地内への無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "visitor_notes": "学校敷地内への無断立ち入り禁止。敷地内への無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "coordinateAccuracy": "exact",
-        "workKey": "work-wO2z79qqB1Y"
+        "workKey": "work-wO2z79qqB1Y",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-nikuno-yasudaya",
@@ -4186,7 +4258,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『ノンフィクション』MVに登場する大学校舎です。\n\n⚠️ 注意：大学敷地への無断立ち入りや授業中の撮影は禁止。敷地内への無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "visitor_notes": "大学敷地への無断立ち入りや授業中の撮影は禁止。敷地内への無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "coordinateAccuracy": "exact",
-        "workKey": "work-TCYJnm0oIfY"
+        "workKey": "work-TCYJnm0oIfY",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-nihon-univ-narashino-high-school",
@@ -4207,7 +4280,8 @@ const INITIAL_SPOTS: Spot[] = [
         "description": "『ノンフィクション』MVの学校シーンが撮影された場所です。\n\n⚠️ 注意：学校敷地内への無断立ち入り禁止。敷地内への無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "visitor_notes": "学校敷地内への無断立ち入り禁止。敷地内への無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "coordinateAccuracy": "exact",
-        "workKey": "work-TCYJnm0oIfY"
+        "workKey": "work-TCYJnm0oIfY",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-lucky-batting-dome-yachiyo",
@@ -4293,7 +4367,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "私有地のため宿泊・施設利用の範囲で見学し、撮影可否は施設案内に従ってください。",
         "primarySourceUrl": "https://note.com/bellcy23/n/n312b5c8d8b22",
         "coordinateAccuracy": "exact",
-        "workKey": "work-8id6i_QeNJM"
+        "workKey": "work-8id6i_QeNJM",
+        "visitPolicy": "reservation_required"
     },
     {
         "id": "spot-real-kyu-tsunoshima-elementary-school",
@@ -4315,7 +4390,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "敷地内へ無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "primarySourceUrl": "https://note.com/bellcy23/n/n312b5c8d8b22",
         "coordinateAccuracy": "exact",
-        "workKey": "work-8id6i_QeNJM"
+        "workKey": "work-8id6i_QeNJM",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-kyu-tsunoshima-junior-high-school",
@@ -4337,7 +4413,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "敷地内へ無断立ち入りは禁止です。公道または見学可能範囲からお楽しみください。",
         "primarySourceUrl": "https://note.com/bellcy23/n/n312b5c8d8b22",
         "coordinateAccuracy": "exact",
-        "workKey": "work-8id6i_QeNJM"
+        "workKey": "work-8id6i_QeNJM",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-tsunoshima-lighthouse-park",
@@ -4508,7 +4585,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "宿泊施設のため、見学目的のみの無断立ち入りはご遠慮ください。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/entry-12648266496.html",
         "coordinateAccuracy": "exact",
-        "workKey": "work-FbMXfjeUXXA"
+        "workKey": "work-FbMXfjeUXXA",
+        "visitPolicy": "reservation_required"
     },
     {
         "id": "spot-real-taisho-glass-kanzashiya",
@@ -4573,7 +4651,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "私有地・管理施設につき無断進入厳禁。公道または見学可能範囲からお楽しみください。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/entry-12830382345.html",
         "coordinateAccuracy": "exact",
-        "workKey": "work-RG_B3gfOzLo"
+        "workKey": "work-RG_B3gfOzLo",
+        "visitPolicy": "reservation_required"
     },
     {
         "id": "spot-real-nasu-highland-tropicana",
@@ -4637,7 +4716,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "大学敷地への無断立ち入りや授業中の撮影は禁止です。公道または見学可能範囲からお楽しみください。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/entry-12885062101.html",
         "coordinateAccuracy": "exact",
-        "workKey": "work-p-jc9qMpMp4"
+        "workKey": "work-p-jc9qMpMp4",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-ensoleille",
@@ -4659,7 +4739,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "婚礼施設のため無断立ち入り・無断撮影はご遠慮ください。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/entry-12885062101.html",
         "coordinateAccuracy": "exact",
-        "workKey": "work-p-jc9qMpMp4"
+        "workKey": "work-p-jc9qMpMp4",
+        "visitPolicy": "exterior_only"
     },
     {
         "id": "spot-real-hananuki-dam",
@@ -4767,7 +4848,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "映画・映像撮影スタジオ（私有地）につき関係者以外の無断立ち入り厳禁。公道側から見学してください。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "sagase-diamond-lily"
+        "workKey": "sagase-diamond-lily",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-shimokitazawa-garden",
@@ -4832,7 +4914,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "会員制フィットネスクラブです。館内への無断立ち入りはご遠慮ください。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "work-zR7-eBv28_w"
+        "workKey": "work-zR7-eBv28_w",
+        "visitPolicy": "exterior_only"
     },
     {
         "id": "spot-real-ikebukuro-overpass",
@@ -4982,7 +5065,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "民間撮影スタジオ（私有地）につき関係者以外の無断立ち入り禁止。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "work-zR7-eBv28_w"
+        "workKey": "work-zR7-eBv28_w",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-sakurajosui-studio",
@@ -5004,7 +5088,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "民間撮影スタジオ（私有地）につき関係者以外の無断立ち入り禁止。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "work-zR7-eBv28_w"
+        "workKey": "work-zR7-eBv28_w",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-jingu-gaien-east-studio",
@@ -5026,7 +5111,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "撮影スタジオ（私有地）につき無断立ち入り禁止。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "work-BkyRth1s_lM"
+        "workKey": "work-BkyRth1s_lM",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-hanahiroba-farm",
@@ -5069,7 +5155,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "民間撮影スタジオ（私有地）につき無断立ち入り禁止。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "work-p1022tthj7s"
+        "workKey": "work-p1022tthj7s",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-love-kingdom",
@@ -5220,7 +5307,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "ハウススタジオ（私有地）につき無断立ち入り禁止。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "work-20QxaOu6B4g"
+        "workKey": "work-20QxaOu6B4g",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-jingu-gaien-ichogo-namiki",
@@ -5350,7 +5438,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "閉校施設につき敷地内への無断立ち入りは禁止です。公道から見学してください。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "work-V6dnp58i_Q8"
+        "workKey": "work-V6dnp58i_Q8",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-tenkubashi-a2-underpass",
@@ -5393,7 +5482,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "婚礼施設につき敷地内への無断立ち入り・無断撮影は禁止されています。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "work-5F_3l4n2k8Y"
+        "workKey": "work-5F_3l4n2k8Y",
+        "visitPolicy": "exterior_only"
     },
     {
         "id": "spot-real-shinko-chuo-hiroba",
@@ -5585,7 +5675,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "撮影用オープンセット（私有地）につき関係者以外の無断進入厳禁。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "work-6iW_iO7W7pA"
+        "workKey": "work-6iW_iO7W7pA",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-myojinyu",
@@ -5736,7 +5827,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "婚礼・宴会施設のため無断立ち入りはご遠慮ください。",
         "primarySourceUrl": "https://ameblo.jp/hayabusa1043/",
         "coordinateAccuracy": "exact",
-        "workKey": "queens"
+        "workKey": "queens",
+        "visitPolicy": "exterior_only"
     },
     {
         "id": "spot-real-okutama-field-school",
@@ -5780,7 +5872,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "大学施設につき無断入構は禁止されています。",
         "primarySourceUrl": "https://blog.livedoor.jp/fumichen2/archives/56787153.html",
         "coordinateAccuracy": "exact",
-        "workKey": "work-G6jWn6_n4jU"
+        "workKey": "work-G6jWn6_n4jU",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-kyu-ashikaga-girls-hs",
@@ -5802,7 +5895,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "統合閉校した旧校舎施設です。無断進入は厳禁です。",
         "primarySourceUrl": "https://x.com/sznk_/status/2083469319816823019",
         "coordinateAccuracy": "exact",
-        "workKey": "work-R28z0qBqO_k"
+        "workKey": "work-R28z0qBqO_k",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-ashikaga-gas-ground",
@@ -5866,7 +5960,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "閉業した施設です。記録用聖地として掲載しています。無断立ち入り厳禁。",
         "primarySourceUrl": "https://x.com/hoshi_hokuto/status/1910794518296944814",
         "coordinateAccuracy": "exact",
-        "workKey": "work-5F_3l4n2k8Y"
+        "workKey": "work-5F_3l4n2k8Y",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-ariake-kyoiku-junior-college",
@@ -5888,7 +5983,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "学校施設につき関係者以外の無断入構は禁止されています。",
         "primarySourceUrl": "https://ameblo.jp/tanmen2021/entry-12891358050.html",
         "coordinateAccuracy": "exact",
-        "workKey": "work-5F_3l4n2k8Y"
+        "workKey": "work-5F_3l4n2k8Y",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-ariake-shinsui-kaihin-park",
@@ -5953,7 +6049,8 @@ const INITIAL_SPOTS: Spot[] = [
         "visitor_notes": "学園施設につき敷地内への無断立ち入りは禁止されています。",
         "primarySourceUrl": "https://ameblo.jp/tanmen2021/entry-12832272052.html",
         "coordinateAccuracy": "exact",
-        "workKey": "kitto-aoi"
+        "workKey": "kitto-aoi",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-anea-cafe-matsumizaka",
@@ -6432,7 +6529,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "動画02:14の看板『きものレンタル 梨花和服』および公式テロップ『着物レンタル「梨花和服」嵐山店』が実在店舗の所在地・看板と完全一致",
         "workKey": "work-zIST21lyxR0",
-        "last_confirmed_date": "2026-11-18"
+        "last_confirmed_date": "2026-11-18",
+        "visitPolicy": "reservation_required"
     },
     {
         "id": "spot-real-donnakimi-r17",
@@ -6471,7 +6569,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "施設公式掲載（スペースマーケット・ロケーションバンク）の施設入口・駐車場アクセス座標と一致",
         "workKey": "work-kdwmYsFF1tc",
-        "last_confirmed_date": "2026-11-21"
+        "last_confirmed_date": "2026-11-21",
+        "visitPolicy": "reservation_required"
     },
     {
         "id": "spot-real-winkgirl-studio-basil-mint",
@@ -6512,7 +6611,8 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "Googleマップおよびストリートビューにて敷地東側公道に面したメイン出入口（黒色伸縮ゲート・石畳アプローチ境界）の位置を確認",
         "workKey": "work-wrl8FpW6xMA",
-        "last_confirmed_date": "2026-11-26"
+        "last_confirmed_date": "2026-11-26",
+        "visitPolicy": "no_public_access"
     },
     {
         "id": "spot-real-winkgirl-springs-emerald",
@@ -6553,7 +6653,217 @@ const INITIAL_SPOTS: Spot[] = [
         "coordinateAccuracy": "exact",
         "accuracyReason": "Googleマップおよびストリートビューにてプレミア館南西側の正面入口（車寄せ・エントランス）の位置を確認",
         "workKey": "work-wrl8FpW6xMA",
-        "last_confirmed_date": "2026-11-26"
+        "last_confirmed_date": "2026-11-26",
+        "visitPolicy": "exterior_only"
+    },
+    {
+        "id": "spot-real-hatsukoi-arita-porcelain",
+        "name": "有田ポーセリンパーク（ツヴィンガー宮殿）",
+        "short_name": "有田ポーセリンパーク",
+        "operatorName": "宗政酒造株式会社",
+        "group": "≒JOY",
+        "category": "MVロケ地",
+        "latitude": 33.164522,
+        "longitude": 129.906784,
+        "event_date": "2024-09-03",
+        "memorial_date": "2024-09-03",
+        "youtubeId": "Vgwuc0C9UoQ",
+        "youtube_title": "🎥 関連映像: ≒JOY『初恋シンデレラ』公式MV",
+        "reward_title": "有田宮殿の初恋シンデレラ",
+        "tags": [
+            "初恋シンデレラ",
+            "江角怜音",
+            "有田ポーセリンパーク",
+            "ツヴィンガー宮殿",
+            "佐賀県",
+            "有田町",
+            "MVロケ地"
+        ],
+        "slug": "hatsukoi-arita-porcelain",
+        "status": "published",
+        "address": "〒844-0014 佐賀県西松浦郡有田町戸矢乙370番地2",
+        "nearest_station": "JR佐世保線 有田駅",
+        "walk_time": "有田駅より車・タクシーで約8分",
+        "description": "佐賀県有田町にある酒造と有田焼のテーマパークです。18世紀ドイツのバロック建築を再現した壮麗なツヴィンガー宮殿と広々とした庭園を備えています。\n\n≒JOYの2ndシングル表題曲『初恋シンデレラ』のMusic Videoでは、宮殿前や庭園を舞台に、センターの江角怜音さんをはじめとするメンバーの華やかな屋外ダンスシーンやストーリーパートが撮影されました。\n\n園内は一般の来園者も見学でき、有田焼の展示や酒蔵見学、食事などを楽しめます。敷地が広いため、地図上では代表地点を表示しています。\n\n【公式サイト】\n有田ポーセリンパーク：https://www.arita-touki.com/\n\n【公式動画】\n≒JOY『初恋シンデレラ』公式MV：https://www.youtube.com/watch?v=Vgwuc0C9UoQ\n\n最終情報確認日：2026-12-15 / 執筆・調査：れつぴ",
+        "visitor_notes": "・営業時間や休園日、展示館の開館状況は公式サイトで最新情報をご確認ください\n・他の来園者の通行や観賞の妨げになる長時間の場所占有や三脚使用はお控えください\n・施設内の撮影ルールやスタッフの案内に従ってご利用ください",
+        "primarySourceUrl": "https://www.youtube.com/watch?v=Vgwuc0C9UoQ",
+        "operatorUrl": "https://www.arita-touki.com/",
+        "coordinateAccuracy": "approximate",
+        "accuracyReason": "有田ポーセリンパーク公式Googleマップ埋め込み座標（公式MVと施設公開情報・写真を照合して特定、広大な敷地の代表地点）",
+        "visitPolicy": "public",
+        "workKey": "work-Vgwuc0C9UoQ",
+        "last_confirmed_date": "2026-12-15",
+        "seoIndexEligible": true,
+        "contentReviewed": true,
+        "reviewedAt": "2026-12-16",
+        "reviewedBy": "れつぴ"
+    },
+    {
+        "id": "spot-real-gomen-eiri-girls-hs",
+        "name": "英理女子学院高等学校",
+        "short_name": "英理女子学院高校",
+        "operatorName": "学校法人高木学園",
+        "group": "≠ME",
+        "category": "MVロケ地",
+        "latitude": 35.514927,
+        "longitude": 139.62999,
+        "event_date": "2024-08-26",
+        "memorial_date": "2024-08-26",
+        "youtubeId": "L0nXSQiFMzA",
+        "youtube_title": "🎥 関連映像: ≠ME『ごめん、マジで』公式MV",
+        "reward_title": "菊名坂の放課後ストーリー",
+        "tags": [
+            "ごめん、マジで",
+            "夏が来たから",
+            "英理女子学院高等学校",
+            "神奈川県",
+            "横浜市港北区",
+            "菊名",
+            "MVロケ地"
+        ],
+        "slug": "gomen-eiri-girls-hs",
+        "status": "published",
+        "address": "〒222-0011 神奈川県横浜市港北区菊名7-6-43",
+        "nearest_station": "JR横浜線・東急東横線 菊名駅",
+        "walk_time": "菊名駅東口より徒歩約7分",
+        "description": "神奈川県横浜市港北区にある私立高等学校です。≠MEの9thシングル『夏が来たから』カップリング曲『ごめん、マジで』のMusic Video撮影に学校として協力しており、校舎や教室など学園生活の空気感あふれるシーンの舞台になりました。\n\n現役の女子高等学校であるため、関係者以外の立ち入りや撮影はできません。\n\n【公式サイト】\n英理女子学院高等学校：https://www.eiri.ed.jp/\n\n【公式動画】\n≠ME『ごめん、マジで』公式MV：https://www.youtube.com/watch?v=L0nXSQiFMzA\n\n最終情報確認日：2026-12-15 / 執筆・調査：れつぴ",
+        "visitor_notes": "・現役の高等学校であり、一般の観光・見学施設ではありません\n・敷地内への無断立ち入り、校門前での長時間の滞在、生徒や教職員が映り込む撮影は固く禁止されています\n・学校への直接の問い合わせはお控えください",
+        "primarySourceUrl": "https://www.youtube.com/watch?v=L0nXSQiFMzA",
+        "operatorUrl": "https://www.eiri.ed.jp/",
+        "coordinateAccuracy": "facility",
+        "accuracyReason": "国土地理院住所検索座標（現役学校施設のため施設代表地点を表示）",
+        "workKey": "work-L0nXSQiFMzA",
+        "last_confirmed_date": "2026-12-15",
+        "visitPolicy": "no_public_access",
+        "seoIndexEligible": true,
+        "contentReviewed": true,
+        "reviewedAt": "2026-12-16",
+        "reviewedBy": "れつぴ"
+    },
+    {
+        "id": "spot-real-heroine-chigakukan",
+        "name": "智学館中等教育学校",
+        "short_name": "智学館中等教育学校",
+        "operatorName": "学校法人常磐大学",
+        "group": "≠ME",
+        "category": "MVロケ地",
+        "latitude": 36.350674,
+        "longitude": 140.427139,
+        "event_date": "2023-12-19",
+        "memorial_date": "2023-12-19",
+        "youtubeId": "b_GPq9bvS5w",
+        "youtube_title": "🎥 関連映像: ≠ME『ヒロインとオオカミ』公式MV",
+        "reward_title": "木造校舎のヒロインとオオカミ",
+        "tags": [
+            "ヒロインとオオカミ",
+            "アンチコンフィチュール",
+            "智学館中等教育学校",
+            "茨城県",
+            "水戸市",
+            "MVロケ地"
+        ],
+        "slug": "heroine-chigakukan",
+        "status": "published",
+        "address": "〒310-0914 茨城県水戸市小吹町2092",
+        "nearest_station": "JR常磐線 赤塚駅",
+        "walk_time": "赤塚駅よりバスまたは車で約10分",
+        "description": "茨城県水戸市にある中高一貫の中等教育学校です。木の温もりを感じる校舎や中庭が特徴的で、水戸市のロケ地紹介でも取り上げられています。\n\n≠MEの8thシングル『アンチコンフィチュール』カップリング曲『ヒロインとオオカミ』のMusic Video撮影に使用され、学園を舞台にした物語性のあるカットが収められました。\n\n現役の学校施設のため、一般の方の見学や敷地内への立ち入りはできません。\n\n【公式サイト】\n智学館中等教育学校：https://www.tokiwa.ac.jp/~chigakukan/\n\n【公式動画】\n≠ME『ヒロインとオオカミ』公式MV：https://www.youtube.com/watch?v=b_GPq9bvS5w\n\n最終情報確認日：2026-12-15 / 執筆・調査：れつぴ",
+        "visitor_notes": "・現役の教育機関であり、一般の見学施設ではありません\n・敷地内への無断立ち入り、正門前での撮影、生徒・教職員・関係者が映り込む撮影は固くお控えください\n・学校や自治体窓口への聖地巡礼に関する直接の問い合わせはご遠慮ください",
+        "primarySourceUrl": "https://www.youtube.com/watch?v=b_GPq9bvS5w",
+        "operatorUrl": "https://www.tokiwa.ac.jp/~chigakukan/",
+        "coordinateAccuracy": "facility",
+        "accuracyReason": "国土地理院住所検索座標（現役学校施設のため施設代表地点を表示）",
+        "workKey": "work-b_GPq9bvS5w",
+        "last_confirmed_date": "2026-12-15",
+        "visitPolicy": "no_public_access",
+        "seoIndexEligible": true,
+        "contentReviewed": true,
+        "reviewedAt": "2026-12-16",
+        "reviewedBy": "れつぴ"
+    },
+    {
+        "id": "spot-real-heroines-katoh-gotemba",
+        "name": "加藤学園 御殿場キャンパス",
+        "short_name": "加藤学園 御殿場キャンパス",
+        "operatorName": "学校法人加藤学園",
+        "group": "=LOVE",
+        "category": "MVロケ地",
+        "latitude": 35.338284,
+        "longitude": 138.886703,
+        "event_date": "2023-07-08",
+        "memorial_date": "2023-07-08",
+        "youtubeId": "B2teLF9l4aI",
+        "youtube_title": "🎥 関連映像: =LOVE『ヒロインズ』公式MV",
+        "reward_title": "御殿場のヒロインズ",
+        "tags": [
+            "ヒロインズ",
+            "ナツマトペ",
+            "山本杏奈",
+            "加藤学園",
+            "静岡県",
+            "御殿場市",
+            "MVロケ地"
+        ],
+        "slug": "heroines-katoh-gotemba",
+        "status": "published",
+        "address": "〒412-0003 静岡県御殿場市水土野81-1",
+        "nearest_station": "JR御殿場線 御殿場駅",
+        "walk_time": "御殿場駅より車で約15分",
+        "description": "静岡県御殿場市にある学校法人加藤学園のキャンパス施設です。＝LOVEの14thシングル『ナツマトペ』カップリング曲で、グループ初の自己紹介ソングとなった『ヒロインズ』（センター：山本杏奈）のMusic Video撮影に使用されました。\n\nメンバーそれぞれを紹介していくポップなシーンが校舎内外で撮影されています。教育機関の施設であり、一般公開されている観光施設ではありません。\n\n【公式サイト】\n学校法人加藤学園：https://www.katogaku.jp/\n\n【公式動画】\n＝LOVE『ヒロインズ』公式MV：https://www.youtube.com/watch?v=B2teLF9l4aI\n\n最終情報確認日：2026-12-15 / 執筆・調査：れつぴ",
+        "visitor_notes": "・教育機関の施設であり、一般の自由見学はできません\n・無断での敷地内立ち入り、正門前での撮影、生徒や関係者が映り込む撮影は固く禁止されています\n・周辺道路での駐停車や長時間滞在など、近隣住民の方のご迷惑にならないようマナーをお守りください",
+        "primarySourceUrl": "https://www.youtube.com/watch?v=B2teLF9l4aI",
+        "operatorUrl": "https://www.katogaku.jp/",
+        "coordinateAccuracy": "facility",
+        "accuracyReason": "国土地理院住所検索座標（教育機関施設のため施設代表地点を表示）",
+        "workKey": "work-B2teLF9l4aI",
+        "last_confirmed_date": "2026-12-15",
+        "visitPolicy": "no_public_access",
+        "seoIndexEligible": true,
+        "contentReviewed": true,
+        "reviewedAt": "2026-12-16",
+        "reviewedBy": "れつぴ"
+    },
+    {
+        "id": "spot-real-heroines-gotemba-civic-hall",
+        "name": "御殿場市民会館",
+        "short_name": "御殿場市民会館",
+        "operatorName": "御殿場市",
+        "group": "=LOVE",
+        "category": "MVロケ地",
+        "latitude": 35.310543,
+        "longitude": 138.930984,
+        "event_date": "2023-07-08",
+        "memorial_date": "2023-07-08",
+        "youtubeId": "B2teLF9l4aI",
+        "youtube_title": "🎥 関連映像: =LOVE『ヒロインズ』公式MV",
+        "reward_title": "御殿場ホールのヒロインズ",
+        "tags": [
+            "ヒロインズ",
+            "ナツマトペ",
+            "山本杏奈",
+            "御殿場市民会館",
+            "静岡県",
+            "御殿場市",
+            "MVロケ地"
+        ],
+        "slug": "heroines-gotemba-civic-hall",
+        "status": "published",
+        "address": "〒412-0042 静岡県御殿場市萩原183-1",
+        "nearest_station": "JR御殿場線 御殿場駅",
+        "walk_time": "御殿場駅より車で約5分（徒歩約20分）",
+        "description": "静岡県御殿場市にある公共の文化施設です。大ホールや小ホール、会議室などを備え、コンサートや市民の文化活動の拠点として親しまれています。\n\n＝LOVEの14thシングル『ナツマトペ』カップリング曲『ヒロインズ』（センター：山本杏奈）のMusic Video撮影において、加藤学園 御殿場キャンパスとともにロケ地として使用されました。\n\n【公式サイト】\n御殿場市民会館：https://gotemba-shiminkaikan.jp/\n\n【公式動画】\n＝LOVE『ヒロインズ』公式MV：https://www.youtube.com/watch?v=B2teLF9l4aI\n\n最終情報確認日：2026-12-16 / 執筆・調査：れつぴ",
+        "visitor_notes": "・公共の文化施設のため、催事や利用者の妨げになる行為はお控えください\n・利用予約のないホールや会議室への無断立ち入りはできません\n・休館日や開館時間、館内での撮影ルールは公式サイトおよび施設スタッフの案内に従ってください",
+        "primarySourceUrl": "https://www.youtube.com/watch?v=B2teLF9l4aI",
+        "operatorUrl": "https://gotemba-shiminkaikan.jp/",
+        "coordinateAccuracy": "facility",
+        "accuracyReason": "国土地理院住所検索座標（施設代表地点）",
+        "workKey": "work-B2teLF9l4aI",
+        "last_confirmed_date": "2026-12-16",
+        "visitPolicy": "public",
+        "seoIndexEligible": true,
+        "contentReviewed": true,
+        "reviewedAt": "2026-12-16",
+        "reviewedBy": "れつぴ"
     }
 ];
 

@@ -879,6 +879,60 @@ export const OFFICIAL_VIDEOS: Record<string, OfficialVideo> = {
     officialUrl: "https://www.youtube.com/watch?v=wrl8FpW6xMA",
     memorialDate: "2026-11-24",
     contentType: "公式MV"
+  },
+  "work-Vgwuc0C9UoQ": {
+    workKey: "work-Vgwuc0C9UoQ",
+    title: "初恋シンデレラ",
+    group: "≒JOY",
+    youtubeId: "Vgwuc0C9UoQ",
+    officialUrl: "https://www.youtube.com/watch?v=Vgwuc0C9UoQ",
+    memorialDate: "2024-09-03",
+    contentType: "公式MV"
+  },
+  "work-L0nXSQiFMzA": {
+    workKey: "work-L0nXSQiFMzA",
+    title: "ごめん、マジで",
+    group: "≠ME",
+    youtubeId: "L0nXSQiFMzA",
+    officialUrl: "https://www.youtube.com/watch?v=L0nXSQiFMzA",
+    memorialDate: "2024-08-26",
+    contentType: "公式MV"
+  },
+  "work-b_GPq9bvS5w": {
+    workKey: "work-b_GPq9bvS5w",
+    title: "ヒロインとオオカミ",
+    group: "≠ME",
+    youtubeId: "b_GPq9bvS5w",
+    officialUrl: "https://www.youtube.com/watch?v=b_GPq9bvS5w",
+    memorialDate: "2023-12-19",
+    contentType: "公式MV"
+  },
+  "work-B2teLF9l4aI": {
+    workKey: "work-B2teLF9l4aI",
+    title: "ヒロインズ",
+    group: "=LOVE",
+    youtubeId: "B2teLF9l4aI",
+    officialUrl: "https://www.youtube.com/watch?v=B2teLF9l4aI",
+    memorialDate: "2023-07-08",
+    contentType: "公式MV"
+  },
+  "work-RaLP7E2XTwg": {
+    workKey: "work-RaLP7E2XTwg",
+    title: "偶然シンフォニー",
+    group: "≠ME",
+    youtubeId: "RaLP7E2XTwg",
+    officialUrl: "https://www.youtube.com/watch?v=RaLP7E2XTwg",
+    memorialDate: "2024-03-17",
+    contentType: "公式MV"
+  },
+  "work-pCd1pWJW2SU": {
+    workKey: "work-pCd1pWJW2SU",
+    title: "大空、ビュンと",
+    group: "≒JOY",
+    youtubeId: "pCd1pWJW2SU",
+    officialUrl: "https://www.youtube.com/watch?v=pCd1pWJW2SU",
+    memorialDate: "2023-06-26",
+    contentType: "公式MV"
   }
 };
 
