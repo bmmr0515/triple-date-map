@@ -56,6 +56,13 @@ export interface Notice {
 
 export const APP_NOTICES: Notice[] = [
   {
+    id: 'notice-20261216-unregistered-spots-mobile-revamp',
+    date: '2026/12/16',
+    title: '未登録聖地5件追加＆スマホ版マップをリニューアル',
+    content: 'トリプルデートマップをアップデートしました！\n\n今回、＝LOVE・≠ME・≒JOYの未登録聖地を新たに5件追加しました。\n\n【新規追加】\n・有田ポーセリンパーク（ツヴィンガー宮殿）\n　≒JOY『初恋シンデレラ』\n\n・英理女子学院高等学校\n　≠ME『ごめん、マジで』\n\n・智学館中等教育学校\n　≠ME『ヒロインとオオカミ』\n\n・加藤学園 御殿場キャンパス\n　＝LOVE『ヒロインズ』\n\n・御殿場市民会館\n　＝LOVE『ヒロインズ』\n\nまた、光英VERITAS中学校・高等学校に≠ME『偶然シンフォニー』を追加し、≒JOY『大空、ビュンと』の既存7スポットにも公式MVを紐付けました。\n\nスマートフォン版のマップ画面もリニューアルしています。地図を画面全体に表示し、ピンを押すとスポット情報が画面下から開くデザインになりました。\n\n学校や撮影専用施設など、一般の聖地巡礼を目的とした訪問ができない場所には警告を表示し、チェックイン・経路案内・距離表示を停止しています。現役の学校施設への訪問や正門前での撮影はお控えください。\n\n※今回の追加は「未登録聖地追加・第一弾」です。今後も確認が取れた場所から順次追加します。',
+    type: 'update'
+  },
+  {
     id: 'notice-20261017-major-update',
     date: '2026/10/17',
     title: '【重要】トリプルデートマップ 大型アップデートのお知らせ',
@@ -3021,6 +3028,15 @@ ${window.location.origin + window.location.pathname}
                     </button>
                   </div>
                   <ul style={{ padding: 0, margin: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '12px' }}>
+                    <li style={{ borderBottom: '1px solid #f1f5f9', paddingBottom: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
+                        <span style={{ color: '#94a3b8', fontSize: '10px', fontWeight: 'bold' }}>2026/12/16</span>
+                        <span style={{ fontSize: '9px', fontWeight: 900, background: '#ff6897', color: '#ffffff', padding: '1px 6px', borderRadius: '4px' }}>NEW</span>
+                      </div>
+                      <a href="#" onClick={(e) => { e.preventDefault(); setShowNoticeHistoryModal(true); }} style={{ color: '#0f172a', textDecoration: 'none', fontWeight: '800', lineHeight: '1.4', display: 'block' }}>
+                        未登録聖地5件追加＆スマホ版マップをリニューアル
+                      </a>
+                    </li>
                     <li style={{ borderBottom: '1px solid #f1f5f9', paddingBottom: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
                         <span style={{ color: '#94a3b8', fontSize: '10px', fontWeight: 'bold' }}>2026/10/17</span>
@@ -7435,6 +7451,19 @@ ${window.location.origin + window.location.pathname}
                         <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#94a3b8' }}>
                           {notice.date}
                         </span>
+                        {idx === 0 && (
+                          <span style={{
+                            fontSize: '9px',
+                            fontWeight: '900',
+                            background: '#ff6897',
+                            color: '#ffffff',
+                            padding: '2px 7px',
+                            borderRadius: '6px',
+                            letterSpacing: '0.04em'
+                          }}>
+                            NEW
+                          </span>
+                        )}
                         <span style={{
                           fontSize: '9px',
                           fontWeight: '900',
