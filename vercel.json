@@ -1,6 +1,33 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/spots/spot-real-:slug",
+      "destination": "/spots/:slug",
+      "statusCode": 301
+    },
+    {
+      "source": "/spots/spot-special-:slug",
+      "destination": "/spots/:slug",
+      "statusCode": 301
+    },
+    {
+      "source": "/spots/spot-noteme-kyoto-togetsukyo",
+      "destination": "/spots/noteme-kyoto-togetsukyo",
+      "statusCode": 301
+    },
+    {
+      "source": "/spots/spot-noteme-kyoto-chikurin",
+      "destination": "/spots/noteme-kyoto-chikurin",
+      "statusCode": 301
+    },
+    {
+      "source": "/spots/spot-noteme-kyoto-rikawafuku",
+      "destination": "/spots/noteme-kyoto-rikawafuku",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

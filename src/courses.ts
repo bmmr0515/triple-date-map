@@ -42,16 +42,16 @@ export const INITIAL_COURSES: Course[] = [
         short_commentary: "原宿明治通り沿いに佇むクレープ店。メンバーと同じメニューを味わいながら、ポップなストリートカルチャーの聖地気分を満喫しましょう。"
       },
       {
-        spot_id: "spot-trigger-jissen",
-        short_commentary: "『この空がトリガー』のMVで印象的に登場したキャンパス。現役の学校施設のため敷地外から美しい校舎の外観を静かに見学します。"
+        spot_id: "spot-real-white-atelier-converse-harajuku",
+        short_commentary: "原宿・キャットストリート近くにあるコンバースの公式カスタムショップ。MIYASHITA PARKから原宿方面へ歩きながら立ち寄れる人気スポットです。"
       }
     ],
     external_map_url: "https://www.google.com/maps/dir/?api=1&origin=Shibuya+Station&destination=Harajuku+Station",
-    notes: "歩きやすい靴での散策をおすすめします。実践女子大学は現役の大学キャンパスですので敷地内への無断立ち入りは固くご遠慮ください。原宿竹下通り周辺は混雑するため通行人に十分配慮してください。",
+    notes: "歩きやすい靴での散策をおすすめします。商業施設や店舗内での撮影は他のお客様の迷惑にならないよう配慮し、各店舗のルールに従ってください。原宿周辺は混雑するため通行の妨げにならないようご注意ください。",
     related_groups: ["=LOVE"],
-    related_songs: ["絶対アイドル辞めないで", "この空がトリガー"],
+    related_songs: ["絶対アイドル辞めないで", "恋衣装"],
     cafe_spots: ["MIYASHITA PARK South 2F スターバックス", "サンタモニカクレープ原宿明治通り店", "THE ROASTERY BY NOZY COFFEE (キャットストリート)"],
-    updated_at: "2026-10-12",
+    updated_at: "2026-12-18",
     status: "published"
   },
   {
@@ -162,24 +162,24 @@ export const INITIAL_COURSES: Course[] = [
     recommended_time: "午前〜夕方（11:00〜16:30）",
     spots: [
       {
-        spot_id: "spot-real-kyu-ozu-yasujiro-tei",
-        short_commentary: "『夏はジュエリー』の撮影地として知られる情緒あふれる邸宅。歴史ある建物の佇まいと湘南の静謐な空気感が調和しています。"
-      },
-      {
         spot_id: "spot-real-zaimokuza-beach",
-        short_commentary: "青い海と広い砂浜が広がる材木座海岸。メンバーが波打ち際ではしゃぐ爽快な夏のシーンがそのまま目の前に蘇ります。"
+        short_commentary: "青い海と広い砂浜が広がる材木座海岸。鎌倉駅からバスまたは徒歩でアクセスでき、潮風を感じながら散策できます。"
       },
       {
         spot_id: "spot-real-enoshima-daiteibo",
-        short_commentary: "江ノ島の突端にある湘南大堤防。雄大な相模湾と灯台を臨む絶景スポットで、爽やかな潮風を感じながら巡礼のゴールを飾れます。"
+        short_commentary: "江ノ島の突端にある湘南大堤防。相模湾と灯台を望む開放的なロケーションで、江ノ電での移動と合わせて楽しめます。"
+      },
+      {
+        spot_id: "spot-real-crystal-hotel",
+        short_commentary: "藤沢駅南口から徒歩圏内にある湘南鎌倉クリスタルホテル。江ノ電で藤沢へ移動した後のゴール地点として、レストラン利用などと合わせて立ち寄れます。"
       }
     ],
-    external_map_url: "https://www.google.com/maps/dir/?api=1&origin=Kamakura+Station&destination=Katase-Enoshima+Station",
-    notes: "海岸沿いの道路は歩道が狭い区間があります。車や自転車に注意して歩行してください。旧小津安二郎邸周辺は閑静な別荘地・住宅街のため、大声を出さず静かに見学してください。防波堤では波が高い日の立ち入りは危険ですのでお控えください。",
-    related_groups: ["≒JOY", "=LOVE"],
-    related_songs: ["夏はジュエリー", "青春“サブリミナル”"],
+    external_map_url: "https://www.google.com/maps/dir/?api=1&origin=Kamakura+Station&destination=Fujisawa+Station",
+    notes: "海岸沿いの道路は歩道が狭い区間があります。車や自転車に注意して歩行してください。防波堤では波が高い日の立ち入りは危険ですのでお控えください。ホテル施設は宿泊・飲食など一般利用のルールを守って訪問してください。",
+    related_groups: ["≒JOY", "≠ME"],
+    related_songs: ["スイートシックスティーン", "青春“サブリミナル”"],
     cafe_spots: ["材木座テラス POST by HONKI DELI", "江ノ島小屋（海鮮丼）", "江の島アイランドスパ カフェ"],
-    updated_at: "2026-10-12",
+    updated_at: "2026-12-18",
     status: "published"
   },
   {
@@ -260,27 +260,23 @@ export const INITIAL_COURSES: Course[] = [
     spots: [
       {
         spot_id: "spot-real-minatomirai-grandcentral",
-        short_commentary: "『恋、はじめました。』のスタイリッシュな映像に登場した近代的なビル建築。洗練された広場やガラスウォールが美しく映えます。"
-      },
-      {
-        spot_id: "spot-real-anniversaire-minatomirai",
-        short_commentary: "運河沿いに佇むヨーロッパ調の美しいブライダル施設。運河沿いのプロムナードから眺める景観はデート気分満点です。"
+        short_commentary: "みなとみらい駅直結エリアの複合ビル。公開空地や周辺デッキから近代的な街並みを楽しめます。"
       },
       {
         spot_id: "spot-real-shinko-chuo-hiroba",
-        short_commentary: "サークルウォークや赤レンガ倉庫を望む開放的な緑地広場。海風を感じながらのんびりとロケ地散策が楽しめます。"
+        short_commentary: "サークルウォークや赤レンガ倉庫を望む開放的な緑地広場。海風を感じながらのんびりと散策が楽しめます。"
       },
       {
         spot_id: "spot-real-hamburger-ballpark9",
-        short_commentary: "YouTube企画「イコラブハンバーガー部」でメンバーが訪れた名店。ジューシーな絶品バーガーで巡礼を締めくくりましょう。"
+        short_commentary: "YouTube企画「イコラブハンバーガー部」でメンバーが訪れた名店。横浜公園に隣接しており、散策の締めくくりに食事を楽しめます。"
       }
     ],
-    external_map_url: "https://www.google.com/maps/dir/?api=1&origin=Minatomirai+Station&destination=Sakuragicho+Station",
-    notes: "グランドセントラルタワーや結婚式場アニヴェルセルはオフィス・ブライダル施設です。私有地敷地内への無断進入や一般営業の妨げになる行為は厳禁です。BALLPARK BURGER &9では野球開催日に混雑することがあるため事前に営業時間等をご確認ください。",
+    external_map_url: "https://www.google.com/maps/dir/?api=1&origin=Minatomirai+Station&destination=Kannai+Station",
+    notes: "グランドセントラルタワーはオフィス・商業複合施設のため、公開エリアのルールを守って通行してください。BALLPARK BURGER &9は野球開催日に混雑することがあるため事前に営業時間等をご確認ください。",
     related_groups: ["=LOVE"],
     related_songs: ["恋、はじめました。", "イコラブハンバーガー部"],
     cafe_spots: ["BALLPARK BURGER &9 (横浜スタジアム前)", "横浜赤レンガ倉庫 カフェ群", "MARINE & WALK YOKOHAMA 内のカフェ"],
-    updated_at: "2026-10-12",
+    updated_at: "2026-12-18",
     status: "published"
   },
   {
@@ -317,36 +313,32 @@ export const INITIAL_COURSES: Course[] = [
   {
     slug: "tokyo-anniversary-roots",
     name: "イコノイジョイ原点と飛躍の軌跡！都内記念碑的スポット巡礼コース",
-    duration: "約3時間",
+    duration: "約2時間30分",
     start_point: "JR水道橋駅 / 東京ドーム",
     end_point: "九段下駅 / 日本武道館",
-    transportation: "電車（JR総武線・中央線）および徒歩",
-    estimated_cost: "約350円（JR運賃等）",
+    transportation: "徒歩（水道橋〜九段下間は約15〜20分）",
+    estimated_cost: "約1,500円（ローラースケートアリーナ利用料・飲食費等、施設利用時）",
     recommended_time: "日中（11:00〜16:00）",
     spots: [
       {
         spot_id: "spot-real-tokyodome-recipe",
-        short_commentary: "イコラブが目指す夢の舞台であり、数々の記念碑的歴史が刻まれる東京ドーム。巨大なスタジアムの外観を見上げながら、グループの更なる飛躍に想いを馳せましょう。"
+        short_commentary: "数々の記念碑的イベントが開催される東京ドーム。周辺のアトラクションズや広場は一般開放されており、散策しながら外観を眺められます。"
       },
       {
         spot_id: "spot-real-tokyodome-rollerskate-arena",
-        short_commentary: "≒JOY『わたし注意報』のMVロケ地として使用されたローラースケートアリーナ。ポップでアメリカンな内装とスピード感あふれる映像の世界観を体感できます。"
-      },
-      {
-        spot_id: "spot-real-yoyogi-ani",
-        short_commentary: "すべての始まりの場所「代々木アニメーション学院 東京校」。初期のオーディションや合宿が行われた、指原莉乃Pとメンバーの原点です。"
+        short_commentary: "≒JOY『わたし注意報』のMVロケ地として使用された東京ドームシティ内のローラースケートアリーナ。営業時間内に一般利用が可能です。"
       },
       {
         spot_id: "spot-real-budokan",
-        short_commentary: "数々の感動的な単独コンサートが開催された聖地「日本武道館」。九段下の緑豊かな北の丸公園に佇む八角形の屋根を前に、歴史の重みを感じられます。"
+        short_commentary: "単独コンサートが開催された記念碑的会場「日本武道館」。水道橋から神保町・九段下方面へ徒歩で移動し、北の丸公園の緑とともに八角形の屋根を眺められます。"
       }
     ],
     external_map_url: "https://www.google.com/maps/dir/?api=1&origin=Tokyo+Dome&destination=Nippon+Budokan",
-    notes: "水道橋（東京ドーム）から代々木（代々木アニメーション学院）間、および代々木から九段下（日本武道館）間はJR総武線・中央線および地下鉄の利用が現実的です。代々木アニメーション学院は現役の専門学校です。校舎内への無断立ち入りや出待ち行為は厳禁であり、公道から外観を見学してください。日本武道館や東京ドームはイベント開催日には大変混雑しますので一般通行の妨げにならないよう配慮してください。",
+    notes: "東京ドームおよび日本武道館は大型イベント開催日に大変混雑します。一般通行の妨げにならないよう配慮し、施設内の利用ルールに従ってください。ローラースケートアリーナは営業時間・貸切情報を公式サイトで事前確認してください。",
     related_groups: ["合同", "=LOVE", "≠ME", "≒JOY"],
-    related_songs: ["Documentary of =LOVE", "わたし注意報", "夢の続き"],
+    related_songs: ["わたし注意報", "日本武道館公演"],
     cafe_spots: ["東京ドームシティ ラクーア内カフェ", "神保町・水道橋の純喫茶（さぼうる等）", "北の丸公園休憩所 CAFÉ 33"],
-    updated_at: "2026-10-12",
+    updated_at: "2026-12-18",
     status: "published"
   }
 ];

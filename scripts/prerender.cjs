@@ -268,10 +268,13 @@ const renderGlobalFooter = () => `
         <a href="/disclaimer" style="color: #cbd5e1; text-decoration: none;">免責事項</a>
         <span style="color: #334155;">|</span>
         <a href="/copyright" style="color: #cbd5e1; text-decoration: none;">著作権・権利者への配慮</a>
+        <span style="color: #334155;">|</span>
+        <a href="https://navi.tripledatemap.com/" target="_blank" rel="noopener noreferrer" style="color: #7dd3fc; text-decoration: none; font-weight: 700;">IDEALナビ（新規ファン向けQ&amp;A）</a>
       </div>
       <div style="line-height: 1.8; color: #64748b; font-size: 11px;">
         当サイトは個人（運営者：れつぴ）が運営する非公式ファンサイトです。<br/>
         ＝LOVE、≠ME、≒JOYの関係者、所属事務所（株式会社代々木アニメーション学院等）、レコード会社とは一切関係ありません。<br/>
+        地図データ：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; text-decoration: underline;">国土地理院（地理院タイル・淡色地図）</a><br/>
         © ${new Date().getFullYear()} トリプルデートマップ (非公式) All Rights Reserved.
       </div>
     </div>
@@ -363,7 +366,7 @@ routes.push({
 routes.push({
   path: '/spots',
   title: '聖地スポット一覧 - トリプルデートマップ',
-  desc: 'イコノイジョイの全296箇所のMVロケ地・イベント会場・番組訪問スポットを一覧で探せます。',
+  desc: `イコノイジョイの全${spots.length}箇所のMVロケ地・イベント会場・番組訪問スポットを一覧で探せます。`,
   type: 'spots-list',
   page: 1
 });
@@ -448,10 +451,14 @@ spots.forEach(spot => {
   const spotDesc = rawDesc.replace(/。+/g, '。').trim();
 
   // 🛡️ AdSense・品質審査管理フィールドによる厳格なインデックス制御
-  // 文字数だけでなく、施設特定・登場場面・ロケ地根拠・明確な住所・固有注意事項・独自性等の
-  // 事前品質審査を完全にパスしたスポットのみ index 対象とする。
-  // 未指定または条件未達のものは安全側に倒し noindex, follow とする。
-  const isEligibleForIndex = Boolean(spot.seoIndexEligible === true && spot.contentReviewed === true);
+  // 文字数だけでなく、施設特定・登場場面・明確な住所・固有注意事項・一般訪問可否等の
+  // 事前品質審査を完全にパスした一般公開スポットのみ index 対象とする。
+  // 現役学校・非公開施設（no_public_access）は記録として維持しつつ安全側に倒し noindex, follow とする。
+  const isEligibleForIndex = Boolean(
+    spot.seoIndexEligible === true &&
+    spot.contentReviewed === true &&
+    spot.visitPolicy !== 'no_public_access'
+  );
 
   routes.push({
     path: `/spots/${spot.slug}`,
@@ -461,19 +468,8 @@ spots.forEach(spot => {
     spotData: spot,
     noindex: !isEligibleForIndex
   });
-
-  // spot.id と spot.slug が異なる場合は spot.id 側も出力（URL互換性・重複インデックス防止のためnoindex）
-  if (spot.id !== spot.slug && spot.id !== `spot-${spot.slug}`) {
-    routes.push({
-      path: `/spots/${spot.id}`,
-      canonicalPath: `/spots/${spot.slug}`,
-      title: `${spot.name}（${spot.group}聖地） - トリプルデートマップ`,
-      desc: spotDesc,
-      type: 'spot-detail',
-      spotData: spot,
-      noindex: true
-    });
-  }
+  // 旧ID URL (/spots/spot-real-*, /spots/spot-special-*, /spots/spot-noteme-kyoto-*) は
+  // vercel.json の 301 リダイレクトで正規URL (/spots/${spot.slug}) へ統合済みのため重複HTMLは出力しない。
 });
 
 // モデルコース詳細ページ
@@ -1661,15 +1657,32 @@ routes.forEach(route => {
 
   // 構造化データ（JSON-LD）の生成
   let jsonLdScript = '';
-  if (route.type === 'spot-detail') {
-    const s = route.spotData;
+  if (route.type === 'home') {
     const structData = {
       "@context": "https://schema.org",
-      "@type": "TouristAttraction",
+      "@type": "WebSite",
+      "name": "トリプルデート・マップ",
+      "alternateName": "トリプルデートマップ",
+      "url": "https://tripledatemap.com/",
+      "description": ogDesc,
+      "inLanguage": "ja",
+      "publisher": {
+        "@type": "Person",
+        "name": "れつぴ"
+      }
+    };
+    jsonLdScript = `\n  <script type="application/ld+json">${JSON.stringify(structData)}</script>`;
+  } else if (route.type === 'spot-detail') {
+    const s = route.spotData;
+    const isRestricted = s.visitPolicy === 'no_public_access' || s.visitPolicy === 'exterior_only';
+    const structData = {
+      "@context": "https://schema.org",
+      "@type": isRestricted ? "Place" : "TouristAttraction",
       "name": s.name,
       "description": s.description,
       "address": {
         "@type": "PostalAddress",
+        "addressCountry": "JP",
         "streetAddress": s.address || "日本"
       },
       "geo": {
@@ -1688,14 +1701,57 @@ routes.forEach(route => {
       "headline": c.name,
       "description": route.desc,
       "dateModified": c.updated_at,
+      "inLanguage": "ja",
       "author": {
         "@type": "Person",
-        "name": "トリプルデートマップ運営事務局（れつぴ）"
+        "name": "れつぴ（トリプルデートマップ運営事務局）"
       },
+      "publisher": {
+        "@type": "Organization",
+        "name": "トリプルデート・マップ"
+      },
+      "mainEntityOfPage": canonicalUrl,
+      "url": canonicalUrl
+    };
+    jsonLdScript = `\n  <script type="application/ld+json">${JSON.stringify(structData)}</script>`;
+  } else if (route.type === 'article-detail') {
+    const a = route.articleData;
+    const structData = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": a.title,
+      "description": a.excerpt,
+      "datePublished": a.publishedAt,
+      "dateModified": a.updatedAt || a.publishedAt,
+      "inLanguage": "ja",
+      "image": OGP_IMAGE_URL,
+      "author": {
+        "@type": "Person",
+        "name": a.author || "れつぴ（トリプルデートマップ管理者）"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "トリプルデート・マップ"
+      },
+      "mainEntityOfPage": canonicalUrl,
       "url": canonicalUrl
     };
     jsonLdScript = `\n  <script type="application/ld+json">${JSON.stringify(structData)}</script>`;
   }
+
+  // 🛡️ AdSenseスクリプトの選択的配信（コンテンツ充実ページのみに限定し、マップ画面・noindex・法務ページには出力しない）
+  const isAdEligiblePage = !route.noindex && (
+    route.type === 'article-detail' ||
+    route.type === 'course-detail' ||
+    route.type === 'courses-list' ||
+    route.type === 'articles-list' ||
+    route.type === 'guide' ||
+    route.type === 'about' ||
+    (route.type === 'spot-detail' && route.spotData && route.spotData.visitPolicy !== 'no_public_access' && route.spotData.adsEligible !== false)
+  );
+  const adsenseTag = isAdEligiblePage
+    ? `\n  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4748794057004872" crossorigin="anonymous"></script>`
+    : '';
 
   // meta tags 置換・挿入（404のみ nofollow、それ以外の noindex ページはリンク巡回を維持するため follow）
   const robotsTag = route.noindex 
@@ -1731,6 +1787,9 @@ routes.forEach(route => {
 
   if (jsonLdScript) {
     metaTags += jsonLdScript;
+  }
+  if (adsenseTag) {
+    metaTags += adsenseTag;
   }
 
   html = html.replace('</head>', `${metaTags}\n</head>`);
@@ -1770,21 +1829,23 @@ if (!fs.existsSync(fourOhFourDest)) {
   }
 }
 
-// 5. sitemap.xml の生成 (index対象のみ、重複排除)
+// 5. sitemap.xml の生成 (index対象のうち主要コンテンツのみ、重複排除・canonical完全一致)
 console.log('🗺️ sitemap.xml を生成中...');
+const SITEMAP_EXCLUDED_TYPES = new Set(['contact', 'privacy', 'terms', 'disclaimer', 'copyright', '404']);
 const sitemapUrlMap = new Map();
 routes.forEach(route => {
   if (route.noindex) return;
+  if (SITEMAP_EXCLUDED_TYPES.has(route.type)) return;
   const targetPath = route.canonicalPath || route.path;
   if (sitemapUrlMap.has(targetPath)) return;
 
-  const loc = `https://tripledatemap.com${targetPath === '/' ? '' : targetPath}`;
-  const changefreq = targetPath === '/' ? 'daily' : targetPath.startsWith('/spots') ? 'weekly' : 'monthly';
-  const priority = targetPath === '/' ? '1.0' : targetPath.startsWith('/courses') ? '0.8' : targetPath.startsWith('/spots') ? '0.7' : '0.5';
+  const loc = targetPath === '/' ? 'https://tripledatemap.com/' : `https://tripledatemap.com${targetPath}`;
+  const changefreq = targetPath === '/' ? 'daily' : (targetPath.startsWith('/spots') || targetPath.startsWith('/articles')) ? 'weekly' : 'monthly';
+  const priority = targetPath === '/' ? '1.0' : (targetPath.startsWith('/articles') || targetPath.startsWith('/courses')) ? '0.8' : targetPath.startsWith('/spots') ? '0.7' : '0.6';
 
   sitemapUrlMap.set(targetPath, `  <url>
     <loc>${loc}</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`);

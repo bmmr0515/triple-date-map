@@ -1370,14 +1370,19 @@ export default function App() {
     // 2. 地図の初期設定: 東京都内中心（35.6812, 139.7671）、ズームレベル11
     const map = L.map('map-canvas', {
       zoomControl: false,
-      attributionControl: false
+      attributionControl: true
     }).setView([35.6812, 139.7671], 11);
 
+    if (map.attributionControl) {
+      map.attributionControl.setPrefix(false);
+    }
 
-    // 🗺️ 完全日本語表記対応の Google Maps 日本語タイルをロード (language=ja, region=JP)
-    L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=ja&gl=jp&x={x}&y={y}&z={z}', {
+    // 🗺️ 国土地理院 淡色地図タイル（利用規約準拠・出典表記付き）
+    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+      minZoom: 5,
+      maxNativeZoom: 18,
       maxZoom: 20,
-      attribution: '&copy; Google Maps'
+      attribution: '地図データ: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">国土地理院（地理院タイル・淡色地図）</a>'
     }).addTo(map);
 
     // ズームコントロールを右上にカスタマイズして追加
@@ -2066,9 +2071,12 @@ ${window.location.origin + window.location.pathname}
               <a href="/copyright" onClick={(e) => { e.preventDefault(); navigateTo('/copyright'); }} style={{ color: '#cbd5e1', textDecoration: 'none' }}>著作権・権利者への配慮</a>
               <span style={{ color: '#334155' }}>|</span>
               <a href="/spots" onClick={(e) => { e.preventDefault(); navigateTo('/spots'); }} style={{ color: '#cbd5e1', textDecoration: 'none' }}>サイトマップ</a>
+              <span style={{ color: '#334155' }}>|</span>
+              <a href="https://navi.tripledatemap.com/" target="_blank" rel="noopener noreferrer" style={{ color: '#7dd3fc', textDecoration: 'none', fontWeight: 700 }}>IDEALナビ（新規ファン向けQ&amp;A）</a>
             </div>
             <div style={{ color: '#64748b', lineHeight: '1.6' }}>
               当サイトは個人が運営する非公式のファンサイトであり、=LOVE、≠ME、≒JOYの関係者や所属事務所、レコード会社とは一切関係ありません。<br />
+              地図データ: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'underline' }}>国土地理院（地理院タイル・淡色地図）</a><br />
               © {new Date().getFullYear()} トリプルデートマップ (非公式)
             </div>
           </div>
@@ -3090,9 +3098,12 @@ ${window.location.origin + window.location.pathname}
                   <a href="/copyright" onClick={(e) => { e.preventDefault(); navigateTo('/copyright'); }} style={{ color: '#cbd5e1', textDecoration: 'none' }}>著作権・権利者への配慮</a>
                   <span style={{ color: '#334155' }}>|</span>
                   <a href="/spots" onClick={(e) => { e.preventDefault(); navigateTo('/spots'); }} style={{ color: '#cbd5e1', textDecoration: 'none' }}>サイトマップ</a>
+                  <span style={{ color: '#334155' }}>|</span>
+                  <a href="https://navi.tripledatemap.com/" target="_blank" rel="noopener noreferrer" style={{ color: '#7dd3fc', textDecoration: 'none', fontWeight: 700 }}>IDEALナビ（新規ファン向けQ&amp;A）</a>
                 </div>
                 <div style={{ color: '#64748b', lineHeight: '1.6' }}>
                   当サイトは個人が運営する非公式のファンサイトであり、=LOVE、≠ME、≒JOYの関係者や所属事務所、レコード会社とは一切関係ありません。<br />
+                  地図データ: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'underline' }}>国土地理院（地理院タイル・淡色地図）</a><br />
                   © {new Date().getFullYear()} トリプルデートマップ (非公式)
                 </div>
               </footer>
