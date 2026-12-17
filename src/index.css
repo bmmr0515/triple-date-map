@@ -2777,7 +2777,8 @@ body.normal-scroll-page .right-panel {
   .leaflet-bottom.leaflet-right .leaflet-control-attribution {
     position: fixed !important;
     bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
-    right: 8px !important;
+    left: 8px !important;
+    right: auto !important;
     margin: 0 !important;
     z-index: 450 !important;
     border-radius: 6px !important;
