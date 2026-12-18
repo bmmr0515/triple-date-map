@@ -1,10 +1,4 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { setWorkerUrl } from 'maplibre-gl';
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
-
-setWorkerUrl(maplibreWorkerUrl);
 import { 
   Calendar, 
   ChevronRight, 
@@ -1051,7 +1045,6 @@ export default function App() {
 
   // LeafletマップのDOM参照と操作オブジェクト
   const mapRef = useRef<any>(null);
-  const mapTileCleanupRef = useRef<(() => void) | null>(null);
   const markersRef = useRef<any[]>([]);
   const clusterGroupRef = useRef<any>(null);
 
@@ -1369,23 +1362,13 @@ export default function App() {
       return;
     }
 
-    // 多重初期化を防ぐため既存のタイル・タイマー・リスナーを確実に破棄
-    if (mapTileCleanupRef.current) {
-      mapTileCleanupRef.current();
-      mapTileCleanupRef.current = null;
-    }
-
     // 多重初期化エラー（Map container is already initialized）を防ぐための強力なセーフガード
     if ((container as any)._leaflet_id) {
       (container as any)._leaflet_id = null;
     }
 
     // 2. 地図の初期設定: 東京都内中心（35.6812, 139.7671）、ズームレベル11
-    //    ※ maplibreGL は Leaflet の TileLayer と異なり maxZoom を自動提供しないため、
-    //      MarkerCluster 等の互換性のため L.map 側で minZoom / maxZoom を明示する。
     const map = L.map('map-canvas', {
-      minZoom: 4,
-      maxZoom: 20,
       zoomControl: false,
       attributionControl: true
     }).setView([35.6812, 139.7671], 11);
@@ -1394,170 +1377,13 @@ export default function App() {
       map.attributionControl.setPrefix(false);
     }
 
-    // 🗺️ 標準地図: OpenFreeMap Positron（npmバンドル済み MapLibre GL + maplibre-gl-leaflet）
-    //    フォールバック: 国土地理院 淡色地図（初回成功0件のまま連続3回以上エラー、または12秒無反応時のみ一度だけ自動切替）
-    const OPENFREEMAP_ATTRIBUTION =
-      '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
-    const GSI_FALLBACK_ATTRIBUTION =
-      '地図データ: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">国土地理院（地理院タイル・淡色地図）</a>';
-
-    let isDisposed = false;
-    let fallbackTriggered = false;
-    let hasAnyTileLoaded = false;
-    let consecutiveErrors = 0;
-    let primaryLayer: any = null;
-    let fallbackLayer: any = null;
-    let mlMap: any = null;
-    let errorCheckTimer: ReturnType<typeof setTimeout> | null = null;
-    let stalledTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const clearFallbackTimers = () => {
-      if (errorCheckTimer !== null) {
-        clearTimeout(errorCheckTimer);
-        errorCheckTimer = null;
-      }
-      if (stalledTimeoutTimer !== null) {
-        clearTimeout(stalledTimeoutTimer);
-        stalledTimeoutTimer = null;
-      }
-    };
-
-    const detachPrimaryListeners = () => {
-      if (mlMap && typeof mlMap.off === 'function') {
-        try {
-          mlMap.off('load', onMlLoad);
-          mlMap.off('sourcedata', onMlSourceData);
-          mlMap.off('error', onMlError);
-        } catch {}
-      }
-    };
-
-    const disposePrimaryLayer = () => {
-      detachPrimaryListeners();
-      try {
-        if (map.attributionControl) {
-          map.attributionControl.removeAttribution(OPENFREEMAP_ATTRIBUTION);
-        }
-      } catch {}
-      try {
-        if (primaryLayer && map.hasLayer(primaryLayer)) {
-          map.removeLayer(primaryLayer);
-        }
-      } catch (e) {
-        console.warn('[MapTile] プライマリレイヤー解除時の警告:', e);
-      }
-      if (mlMap && typeof mlMap.remove === 'function') {
-        try {
-          mlMap.remove();
-        } catch {}
-      }
-      primaryLayer = null;
-      mlMap = null;
-    };
-
-    const activateGsiFallback = (reason: string) => {
-      if (isDisposed || fallbackTriggered || hasAnyTileLoaded) return;
-      fallbackTriggered = true;
-      clearFallbackTimers();
-      console.warn('[MapTile] OpenFreeMap Positron から国土地理院 淡色地図へフォールバックします:', reason);
-      disposePrimaryLayer();
-      fallbackLayer = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
-        minZoom: 5,
-        maxNativeZoom: 18,
-        maxZoom: 20,
-        attribution: GSI_FALLBACK_ATTRIBUTION
-      }).addTo(map);
-    };
-
-    const markTileSuccess = () => {
-      if (isDisposed || fallbackTriggered) return;
-      if (!hasAnyTileLoaded) {
-        hasAnyTileLoaded = true;
-        consecutiveErrors = 0;
-        clearFallbackTimers();
-        console.info('[MapTile] OpenFreeMap Positron の読み込みに成功しました');
-      }
-    };
-
-    const onMlLoad = () => markTileSuccess();
-    const onMlSourceData = (e: any) => {
-      if (e && e.dataType === 'source' && e.tile && e.isSourceLoaded) {
-        markTileSuccess();
-      }
-    };
-    const onMlError = (e: any) => {
-      if (isDisposed || hasAnyTileLoaded || fallbackTriggered) return;
-      consecutiveErrors += 1;
-      const errMsg = e?.error?.message || e?.message || 'Tile/Style load error';
-      console.warn(`[MapTile] OpenFreeMap エラー検知 (${consecutiveErrors}/3):`, errMsg);
-      if (consecutiveErrors >= 3) {
-        activateGsiFallback(`連続エラー ${consecutiveErrors} 回 (${errMsg})`);
-      }
-    };
-
-    // 強制フォールバックのテスト用クエリは開発環境または明示フラグ有効時のみ許可（本番では無効）
-    const allowMapTestMode =
-      import.meta.env.DEV || import.meta.env.VITE_ENABLE_MAP_TEST_MODE === 'true';
-    const isTestFallbackRequested =
-      allowMapTestMode &&
-      new URLSearchParams(window.location.search).get('testMapFallback') === '1';
-
-    const styleUrl = isTestFallbackRequested
-      ? 'https://tiles.openfreemap.org/styles/__nonexistent_fallback_test__'
-      : 'https://tiles.openfreemap.org/styles/positron';
-
-    try {
-      primaryLayer = maplibreGL({
-        style: styleUrl,
-        interactive: false,
-        attributionControl: false
-      }).addTo(map);
-
-      if (map.attributionControl) {
-        map.attributionControl.addAttribution(OPENFREEMAP_ATTRIBUTION);
-      }
-
-      mlMap = typeof primaryLayer.getMaplibreMap === 'function' ? primaryLayer.getMaplibreMap() : null;
-      if (mlMap && typeof mlMap.on === 'function') {
-        mlMap.on('load', onMlLoad);
-        mlMap.on('sourcedata', onMlSourceData);
-        mlMap.on('error', onMlError);
-
-        // スタイル取得失敗等で error が1〜2回だけ発火して停止した場合の早期切替（3.5秒）
-        errorCheckTimer = setTimeout(() => {
-          if (!isDisposed && !hasAnyTileLoaded && !fallbackTriggered && consecutiveErrors > 0) {
-            activateGsiFallback(`初期ロード未完了かつエラー ${consecutiveErrors} 回`);
-          }
-        }, 3500);
-
-        // エラーイベントすら発火しない完全な無反応状態（12秒経過＆成功0件）でのフォールバック
-        stalledTimeoutTimer = setTimeout(() => {
-          if (!isDisposed && !hasAnyTileLoaded && !fallbackTriggered) {
-            activateGsiFallback('12秒間無反応（load成功0件）');
-          }
-        }, 12000);
-      }
-    } catch (err: any) {
-      activateGsiFallback(`MapLibre初期化例外: ${err?.message || err}`);
-    }
-
-    mapTileCleanupRef.current = () => {
-      isDisposed = true;
-      clearFallbackTimers();
-      disposePrimaryLayer();
-      try {
-        if (fallbackLayer && map.hasLayer(fallbackLayer)) {
-          map.removeLayer(fallbackLayer);
-        }
-        fallbackLayer = null;
-      } catch {}
-      try {
-        if (map.attributionControl) {
-          map.attributionControl.removeAttribution(OPENFREEMAP_ATTRIBUTION);
-          map.attributionControl.removeAttribution(GSI_FALLBACK_ATTRIBUTION);
-        }
-      } catch {}
-    };
+    // 🗺️ 国土地理院 淡色地図タイル（利用規約準拠・出典表記付き）
+    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+      minZoom: 5,
+      maxNativeZoom: 18,
+      maxZoom: 20,
+      attribution: '地図データ: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">国土地理院（地理院タイル・淡色地図）</a>'
+    }).addTo(map);
 
     // ズームコントロールを右上にカスタマイズして追加
     L.control.zoom({
@@ -1584,12 +1410,6 @@ export default function App() {
 
   // 2. 地図の破棄処理
   const destroyMapPage = () => {
-    // MapLibreレイヤー・イベントリスナー・タイマー・Attribution・Web Workerを確実に破棄
-    if (mapTileCleanupRef.current) {
-      mapTileCleanupRef.current();
-      mapTileCleanupRef.current = null;
-    }
-
     // イベント登録の解除
     unbindMapPageEvents();
 
@@ -2256,7 +2076,7 @@ ${window.location.origin + window.location.pathname}
             </div>
             <div style={{ color: '#64748b', lineHeight: '1.6' }}>
               当サイトは個人が運営する非公式のファンサイトであり、=LOVE、≠ME、≒JOYの関係者や所属事務所、レコード会社とは一切関係ありません。<br />
-              地図データ: <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'underline' }}>OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'underline' }}>OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'underline' }}>OpenStreetMap</a><br />
+              地図データ: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'underline' }}>国土地理院（地理院タイル・淡色地図）</a><br />
               © {new Date().getFullYear()} トリプルデートマップ (非公式)
             </div>
           </div>
@@ -3283,7 +3103,7 @@ ${window.location.origin + window.location.pathname}
                 </div>
                 <div style={{ color: '#64748b', lineHeight: '1.6' }}>
                   当サイトは個人が運営する非公式のファンサイトであり、=LOVE、≠ME、≒JOYの関係者や所属事務所、レコード会社とは一切関係ありません。<br />
-                  地図データ: <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'underline' }}>OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'underline' }}>OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'underline' }}>OpenStreetMap</a><br />
+                  地図データ: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8', textDecoration: 'underline' }}>国土地理院（地理院タイル・淡色地図）</a><br />
                   © {new Date().getFullYear()} トリプルデートマップ (非公式)
                 </div>
               </footer>
