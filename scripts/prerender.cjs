@@ -274,7 +274,7 @@ const renderGlobalFooter = () => `
       <div style="line-height: 1.8; color: #64748b; font-size: 11px;">
         当サイトは個人（運営者：れつぴ）が運営する非公式ファンサイトです。<br/>
         ＝LOVE、≠ME、≒JOYの関係者、所属事務所（株式会社代々木アニメーション学院等）、レコード会社とは一切関係ありません。<br/>
-        地図データ：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; text-decoration: underline;">国土地理院（地理院タイル・淡色地図）</a><br/>
+        地図データ：<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; text-decoration: underline;">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; text-decoration: underline;">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; text-decoration: underline;">OpenStreetMap</a><br/>
         © ${new Date().getFullYear()} トリプルデートマップ (非公式) All Rights Reserved.
       </div>
     </div>
