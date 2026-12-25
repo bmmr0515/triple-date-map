@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Spot } from '../db';
 import { Course } from '../courses';
+import { OshikatsuShoppingBanner } from './OshikatsuShoppingBanner';
 import { MapPin, ArrowRight, Music, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface ListPagesProps {
@@ -156,6 +157,9 @@ export const SpotsListPage: React.FC<ListPagesProps> = ({ spots, initialPage = 1
           </button>
         </div>
       )}
+
+      {/* 🛍️ 推し活ショッピング（スポット一覧下部） */}
+      <OshikatsuShoppingBanner placement="map_list_bottom" style={{ marginTop: '28px' }} />
     </div>
   );
 };
@@ -192,6 +196,9 @@ export const AreasListPage: React.FC<ListPagesProps> = ({ spots, onNavigate }) =
           </div>
         ))}
       </div>
+
+      {/* 🛍️ 推し活ショッピング（作品詳細・楽曲別ページ下部） */}
+      <OshikatsuShoppingBanner placement="work_detail_bottom" style={{ marginTop: '28px' }} />
     </div>
   );
 };
@@ -266,6 +273,9 @@ export const SongsListPage: React.FC<ListPagesProps> = ({ spots, onNavigate }) =
           </div>
         ))}
       </div>
+
+      {/* 🛍️ 推し活ショッピング（作品詳細・楽曲別ページ下部） */}
+      <OshikatsuShoppingBanner placement="work_detail_bottom" style={{ marginTop: '28px' }} />
     </div>
   );
 };
@@ -308,6 +318,9 @@ export const CoursesListPage: React.FC<{ courses: Course[]; spots: Spot[]; onNav
           </div>
         ))}
       </div>
+
+      {/* 🛍️ 推し活ショッピング（作品詳細・楽曲別ページ下部） */}
+      <OshikatsuShoppingBanner placement="work_detail_bottom" style={{ marginTop: '28px' }} />
     </div>
   );
 };

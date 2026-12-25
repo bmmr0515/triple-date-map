@@ -2774,6 +2774,14 @@ body.normal-scroll-page .right-panel {
 }
 
 @media (max-width: 767px) {
+  .desktop-oshikatsu-menu-link {
+    display: none !important;
+  }
+
+  .drawer-mobile-oshikatsu {
+    display: block !important;
+  }
+
   .leaflet-bottom.leaflet-right .leaflet-control-attribution {
     position: fixed !important;
     bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;

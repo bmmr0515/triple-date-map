@@ -4,6 +4,7 @@ import { Breadcrumb } from './ListViews';
 import { AdPlaceholder } from './AdPlaceholder';
 import { MapPin, Train, Calendar, ShieldAlert, Heart, HelpCircle, Compass, ShieldCheck, ExternalLink } from 'lucide-react';
 import { ProductCard } from './ProductCard';
+import { OshikatsuShoppingBanner } from './OshikatsuShoppingBanner';
 import { TwitterEmbed } from './TwitterEmbed';
 import { SpotVideoSection } from './SpotVideoSection';
 import { stripIframeTags } from '../utils/youtube';
@@ -422,6 +423,9 @@ export const SpotDetailView: React.FC<SpotDetailProps> = ({ spot, allSpots, onNa
 
       {/* 広告枠（記事下部：審査承認済み優良スポットのみ表示） */}
       {showAds && <AdPlaceholder />}
+
+      {/* 🛍️ 推し活ショッピング（もしもアフィリエイト／楽天市場）※OFUSE支援とは独立 */}
+      <OshikatsuShoppingBanner placement="spot_detail_bottom" style={{ marginTop: '24px' }} />
 
       {/* 周辺の関連スポット推薦 */}
       {relatedSpots.length > 0 && (

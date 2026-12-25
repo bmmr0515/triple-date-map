@@ -233,6 +233,7 @@ const renderGlobalNav = () => `
         <a href="/groups" style="color: #334155; text-decoration: none;">グループ別</a>
         <a href="/guide" style="color: #334155; text-decoration: none;">巡礼ガイド</a>
         <a href="/about" style="color: #334155; text-decoration: none;">このサイトについて</a>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 10px; background: #fff5f8; border: 1px solid #fbcfe8; font-size: 11px; color: #be185d;">🛍️ 推し活ショッピング (PR) <a href="//af.moshimo.com/af/c/click?a_id=6024695&p_id=54&pc_id=54&pl_id=616" rel="nofollow" referrerpolicy="no-referrer-when-downgrade" attributionsrc><img src="//image.moshimo.com/af-img/0032/000000000616.gif" width="88" height="31" style="border:none;"></a><img src="//i.moshimo.com/af/i/impression?a_id=6024695&p_id=54&pc_id=54&pl_id=616" width="1" height="1" style="border:none;" loading="lazy"></span>
       </nav>
     </div>
   </header>
@@ -1271,7 +1272,7 @@ ${linkifyUrls(stripIframeTags(s.description))}
             </div>
             <div>
               <h2 style="font-size: 16px; font-weight: bold; color: #0f172a; margin: 0 0 8px 0;">4. アフィリエイトプログラムに関する表記</h2>
-              <p>当サービスは、各種アフィリエイトプログラム（じゃらんnet、楽天トラベル、A8.net等のアフィリエイトサービスプロバイダ）に参加しています。当サイト内のリンクを経由して宿泊予約や旅行商品の申し込みが行われた場合、当サービスに紹介料が支払われることがあります。提携リンクを含むコンテンツにおいては「PR」「プロモーション」等の表記を行い、適切な属性（rel="sponsored"）を設定しています。</p>
+              <p>当サービスは、各種アフィリエイトプログラム（もしもアフィリエイト（楽天市場等）、じゃらんnet、楽天トラベル、A8.net等のアフィリエイトサービスプロバイダ）に参加しています。当サイト内のリンクを経由して推し活グッズ・日用品の購入や宿泊予約、旅行商品の申し込みが行われた場合、当サービスに紹介料が支払われることがあります。提携リンクを含むコンテンツにおいては「PR」「広告」「プロモーション」等の表記を行い、適切な属性（rel="sponsored"）を設定しています。</p>
             </div>
           </div>
           <div style="text-align: center; margin-top: 30px;">

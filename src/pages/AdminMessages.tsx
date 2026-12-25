@@ -3,6 +3,7 @@ import { db, StadiumMessage } from '../db';
 import { supabase, adminAuthService } from '../auth';
 import { LogOut, Trash2, ArrowLeft, ShieldAlert } from 'lucide-react';
 import { AdminAuthGuard } from '../components/AdminAuthGuard';
+import { AdminOshikatsuAdPanel } from '../components/AdminOshikatsuAdPanel';
 
 const MEMBER_MAP: { [key: string]: string } = {
   '#e9d5ff': '大谷 映美里 (薄紫)',
@@ -227,6 +228,9 @@ function AdminMessagesDashboard({ onNavigateHome }: { onNavigateHome: () => void
 
       {/* メインコンテンツ */}
       <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px' }}>
+        {/* 🛍️ 推し活ショッピング広告管理（表示切替・配置別CTR計測） */}
+        <AdminOshikatsuAdPanel />
+
         {/* 統計バー & フィルター */}
         <div style={{
           background: '#ffffff',

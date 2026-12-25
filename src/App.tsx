@@ -39,6 +39,7 @@ import { ArticlesListPage, ArticleDetailView } from './components/ArticleViews';
 import { SpotVideoSection } from './components/SpotVideoSection';
 import { stripIframeTags } from './utils/youtube';
 import { ProductCard } from './components/ProductCard';
+import { OshikatsuShoppingBanner, OshikatsuMenuLink } from './components/OshikatsuShoppingBanner';
 import { MigrationBanner } from './components/MigrationBanner';
 import { MobileMapOverlay } from './components/MobileMapOverlay';
 import { MobileBottomSheet, BottomSheetState } from './components/MobileBottomSheet';
@@ -2633,6 +2634,11 @@ ${window.location.origin + window.location.pathname}
               </button>
             </div>
 
+            {/* 🛍️ メニュー内「推し活ショッピング」リンク（PCヘッダー表示・PR表記） */}
+            <div className="desktop-oshikatsu-menu-link">
+              <OshikatsuMenuLink compact />
+            </div>
+
             {/* 通知ベルボタン */}
             <button
               onClick={() => {
@@ -3630,6 +3636,8 @@ ${window.location.origin + window.location.pathname}
                         ➕ さらに読み込む (残り {filteredListSpots.length - listLimit} 件)
                       </button>
                     )}
+                    {/* 🛍️ 推し活ショッピング（マップのスポット一覧の下） */}
+                    <OshikatsuShoppingBanner placement="map_list_bottom" style={{ marginTop: '12px' }} />
                   </>
                 )}
               </div>
@@ -3738,6 +3746,11 @@ ${window.location.origin + window.location.pathname}
           </div>
           
 
+
+          {/* 📱 モバイルメニュー内「推し活ショッピング」導線（OFUSE支援とは独立） */}
+          <div className="drawer-mobile-oshikatsu" style={{ display: 'none', padding: '10px 16px 4px 16px' }}>
+            <OshikatsuMenuLink onAfterClick={() => setIsMobileMenuOpen(false)} style={{ width: '100%' }} />
+          </div>
 
           {/* ☕️ 開発者支援（カンパ）導線最優先枠 (コンパクト版) */}
           <div style={{
@@ -5790,6 +5803,11 @@ ${window.location.origin + window.location.pathname}
                           左の地図上のピンをタップすると、イコノイジョイの聖地詳細やエピソードがここに表示されます！
                         </p>
                       </div>
+                    </div>
+
+                    {/* 🛍️ トップページ目立つ位置：推し活ショッピングバナー（OFUSE支援とは独立） */}
+                    <div style={{ margin: '0 12px 12px 12px' }}>
+                      <OshikatsuShoppingBanner placement="top_banner" />
                     </div>
 
                     {/* 🗺️ このサイトについて (Google AdSense 審査対策のコンテンツ拡充) */}
