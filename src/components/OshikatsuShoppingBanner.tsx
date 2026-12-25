@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ShoppingBag } from 'lucide-react';
 import {
   MOSHIMO_OFFICIAL_HTML,
@@ -270,7 +271,9 @@ export const OshikatsuMenuLink: React.FC<OshikatsuMenuLinkProps> = ({
 }) => {
   const [config, setConfig] = useState<OshikatsuAdConfig>(() => getOshikatsuAdConfig());
   const [popoverOpen, setPopoverOpen] = useState<boolean>(false);
+  const [popoverPos, setPopoverPos] = useState<{ top: number; left: number }>({ top: 64, left: 16 });
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
   const impressionRecordedRef = useRef<boolean>(false);
 
   useEffect(() => {
@@ -286,7 +289,12 @@ export const OshikatsuMenuLink: React.FC<OshikatsuMenuLinkProps> = ({
   useEffect(() => {
     if (!popoverOpen) return;
     const handleOutside = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        wrapRef.current &&
+        !wrapRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target))
+      ) {
         setPopoverOpen(false);
       }
     };
@@ -321,11 +329,21 @@ export const OshikatsuMenuLink: React.FC<OshikatsuMenuLinkProps> = ({
   if (!isVisible) return null;
 
   if (compact) {
+    const handleTogglePopover = () => {
+      if (!popoverOpen && wrapRef.current) {
+        const rect = wrapRef.current.getBoundingClientRect();
+        const width = 280;
+        const left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.right - width));
+        setPopoverPos({ top: rect.bottom + 8, left });
+      }
+      setPopoverOpen(prev => !prev);
+    };
+
     return (
       <div ref={wrapRef} style={{ position: 'relative', display: 'inline-flex', ...style }} data-oshikatsu-placement="menu_link">
         <button
           type="button"
-          onClick={() => setPopoverOpen(prev => !prev)}
+          onClick={handleTogglePopover}
           aria-expanded={popoverOpen}
           style={{
             display: 'inline-flex',
@@ -357,23 +375,27 @@ export const OshikatsuMenuLink: React.FC<OshikatsuMenuLinkProps> = ({
             PR
           </span>
         </button>
-        {popoverOpen && (
-          <div style={{
-            position: 'absolute',
-            top: 'calc(100% + 8px)',
-            right: 0,
-            width: '280px',
-            zIndex: 1200,
-            background: '#ffffff',
-            border: '1.5px solid #fbcfe8',
-            borderRadius: '14px',
-            padding: '12px 14px',
-            boxShadow: '0 10px 28px rgba(15, 23, 42, 0.14)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-            whiteSpace: 'normal'
-          }}>
+        {popoverOpen && typeof document !== 'undefined' && createPortal(
+          <div
+            ref={popoverRef}
+            style={{
+              position: 'fixed',
+              top: `${popoverPos.top}px`,
+              left: `${popoverPos.left}px`,
+              width: '280px',
+              zIndex: 99999,
+              background: '#ffffff',
+              border: '1.5px solid #fbcfe8',
+              borderRadius: '14px',
+              padding: '12px 14px',
+              boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              whiteSpace: 'normal',
+              fontFamily: "'Outfit', 'Noto Sans JP', sans-serif"
+            }}
+          >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
               <strong style={{ fontSize: '12px', color: '#0f172a' }}>{OSHIKATSU_COPY.heading}</strong>
               <span style={{ fontSize: '9px', fontWeight: 800, color: '#9d174d', background: '#fdf2f8', border: '1px solid #fbcfe8', borderRadius: '4px', padding: '1px 5px' }}>PR / 広告</span>
@@ -383,7 +405,8 @@ export const OshikatsuMenuLink: React.FC<OshikatsuMenuLinkProps> = ({
               <span style={{ fontSize: '11px', fontWeight: 800, color: '#be185d' }}>{OSHIKATSU_COPY.cta}</span>
               <MoshimoOfficialTagSlot placement="menu_link" onAfterClick={() => { setPopoverOpen(false); onAfterClick?.(); }} />
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </div>
     );
